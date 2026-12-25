@@ -1,5 +1,5 @@
 #!name=Nbapi 每日签到
-#!desc=打开签到页自动捕获登录态存 BoxJs，每天定时签到领取 5-20 额度并通知
+#!desc=公益 API 站点 https://nbapi.moyuhut.top 的自动签到脚本：打开签到页自动捕获登录态存 BoxJs，每天定时签到领取 5-20 额度并通知
 #!author=少年歌行 pro
 #!author-channel=https://t.me/sngxpost
 #!tag=签到
