@@ -4,8 +4,8 @@
 #!author-channel=https://t.me/sngxpost
 #!tag=签到
 #!homepage=https://t.me/sngxpost
-#!icon=https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.png
-#!date=2026-12-25 11:25:00
+#!icon=https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/logo.png
+#!date=2026-12-25 11:28:00
 
 [Argument]
 checkin_time = input,"6 0 * * *",tag=签到时间（cron）
