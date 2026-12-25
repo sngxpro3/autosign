@@ -27,6 +27,7 @@
 | 脚本 | 功能 | 子目录 | 单装插件 |
 |---|---|---|---|
 | 🎮 游民星空自动签到 | 打开 App 自动捕获存 BoxJs，每天定时重放，无需 MITM | [gamersky](gamersky/) | [gamersky.lpx](https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx) |
+| 🐟 Nbapi 每日签到 | 打开签到页自动捕获登录态，每天定时签到领 5–20 额度 | [nbapi](nbapi/) | [nbapi.lpx](https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.lpx) |
 
 ---
 
