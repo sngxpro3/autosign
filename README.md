@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="autosign.png" alt="AutoSign" width="128">
+
 # AutoSign 自动签到合集
 
 **Loon 自动签到脚本总仓库 · 配置一次，全自动签到**
