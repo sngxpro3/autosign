@@ -24,6 +24,39 @@
           "val": ""
         }
       ]
+    },
+    {
+      "author": "@少年歌行 pro",
+      "id": "sngxlite.nbapi",
+      "keys": [
+        "moyuhut_checkin_req",
+        "moyuhut_notify",
+        "moyuhut_last_result"
+      ],
+      "name": "Nbapi 每日签到",
+      "settings": [
+        {
+          "desc": "是否发送签到结果通知",
+          "id": "moyuhut_notify",
+          "name": "签到通知",
+          "type": "boolean",
+          "val": true
+        },
+        {
+          "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传",
+          "id": "moyuhut_checkin_req",
+          "name": "登录态（自动捕获）",
+          "type": "textarea",
+          "val": ""
+        },
+        {
+          "desc": "最近一次签到的时间、状态码与响应体",
+          "id": "moyuhut_last_result",
+          "name": "上次签到结果",
+          "type": "textarea",
+          "val": ""
+        }
+      ]
     }
   ],
   "author": "@少年歌行 pro",
