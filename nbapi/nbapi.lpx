@@ -1,0 +1,18 @@
+#!name=Nbapi 每日签到
+#!desc=打开签到页自动捕获登录态存 BoxJs，每天定时签到领取 5-20 额度并通知
+#!author=少年歌行 pro
+#!author-channel=https://t.me/sngxpost
+#!tag=签到
+#!homepage=https://github.com/sngxpro3/autosign
+#!icon=https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.png
+#!date=2026-12-25 11:20:00
+
+[Argument]
+checkin_time = input,"6 0 * * *",tag=签到时间（cron）
+
+[Script]
+http-request ^https://nbapi\.moyuhut\.top/api/v1/user/daily-checkin script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi-checkin.js, timeout=10, tag=Nbapi 获取登录态
+cron ${checkin_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi-checkin.js") with tag="Nbapi 每日签到", timeout=60
+
+[MitM]
+hostname=nbapi.moyuhut.top
