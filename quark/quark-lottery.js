@@ -33,6 +33,7 @@ const notifyMsgs = [];
     getRequest();
     return;
   }
+  await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
   await draw();
   if (notifyMsgs.length && notifyEnabled()) $.msg($.name, "", notifyMsgs.join("\n"));
 })().catch((e) => $.logErr(e)).finally(() => $.done());
