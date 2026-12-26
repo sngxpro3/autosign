@@ -1,0 +1,18 @@
+{
+  "id": "sngxlite.cloud189.sub",
+  "name": "天翼云盘签到订阅",
+  "author": "@少年歌行 pro",
+  "apps": [
+    {
+      "id": "sngxlite.cloud189",
+      "name": "天翼云盘签到",
+      "author": "@少年歌行 pro",
+      "keys": ["cloud189_checkin_req", "cloud189_notify", "cloud189_last_result"],
+      "settings": [
+        {"id": "cloud189_notify", "name": "签到通知", "type": "boolean", "val": true, "desc": "是否发送签到结果通知"},
+        {"id": "cloud189_checkin_req", "name": "签到请求（自动捕获）", "type": "textarea", "val": "", "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传"},
+        {"id": "cloud189_last_result", "name": "上次签到结果", "type": "textarea", "val": "", "desc": "最近一次签到的时间、状态码与响应体"}
+      ]
+    }
+  ]
+}
