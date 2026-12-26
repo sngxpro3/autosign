@@ -1,4 +1,4 @@
-#!name=夸克网盘天天抽大奖
+#!name=夸克网盘签到+天天抽大奖
 #!desc=打开活动页点抽奖自动捕获请求，每天 00:08 自动抽大奖；需开启 MitM｜频道 @sngxpost
 #!author=少年歌行 pro
 #!tag=签到
@@ -10,8 +10,9 @@
 checkin_time = input,"8 0 * * *",tag=抽奖时间（cron）
 
 [Script]
+http-request ^https://drive-member\.quark\.cn/1/clouddrive/capacity/growth/sign script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js, requires-body=true, timeout=10, tag=夸克签到获取请求
 http-response ^https://coral2\.quark\.cn/ script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js, requires-body=true, timeout=10, tag=夸克抽大奖获取请求
 cron ${checkin_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js") with tag="夸克天天抽大奖", timeout=60
 
 [Mitm]
-hostname = coral2.quark.cn
+hostname = coral2.quark.cn, drive-member.quark.cn
