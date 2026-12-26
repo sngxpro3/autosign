@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一键导入 Loon · AutoSign</title>
+<style>body{font-family:-apple-system,sans-serif;text-align:center;padding:48px 20px;background:#f7f5ff;color:#222}
+a.btn{display:inline-block;background:#7c3aed;color:#fff;padding:14px 28px;border-radius:12px;text-decoration:none;font-size:17px}
+p{color:#666}</style></head><body>
+<h2>🎮 AutoSign 自动签到合集</h2>
+<p id="tip">正在拉起 Loon 导入插件…</p>
+<p><a class="btn" id="go" href="#">点此导入 Loon</a></p>
+<p>作者 少年歌行 pro · 频道 <a href="https://t.me/sngxpost">@sngxpost</a></p>
+<script>
+var map={
+ autosign:"https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.lpx",
+ gamersky:"https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx",
+ nbapi:"https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.lpx"
+};
+var p=new URLSearchParams(location.search).get("p")||"autosign";
+var url=map[p]||map.autosign;
+var target="loon://import?plugin="+encodeURIComponent(url);
+document.getElementById("go").href=target;
+setTimeout(function(){location.href=target;},300);
+</script></body></html>
