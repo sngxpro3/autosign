@@ -41,6 +41,7 @@ BoxJs：gamersky.boxjs.json（key 与脚本内 gamersky_checkin_req / gamersky_n
 const $ = new Env("游民星空签到");
 const REQ_KEY = "gamersky_checkin_req";
 const NOTIFY_KEY = "gamersky_notify";
+const EXPIRED_KEY = "gamersky_token_expired";
 const notifyMsgs = [];
 
 !(async () => {
@@ -89,6 +90,9 @@ function getRequest() {
     $.setjson(saved, REQ_KEY);
     if (!old || old.url !== saved.url) {
       $.msg($.name, "捕获成功", "已保存签到请求，之后每天 00:05 自动签到");
+    } else if ($.getdata(EXPIRED_KEY) === "1") {
+      $.setdata("", EXPIRED_KEY);
+      $.msg($.name, "登录态已刷新", "失效的签到请求已更新，下次自动签到恢复正常");
     } else {
       $.log("签到请求已刷新（不重复通知）");
     }
@@ -112,6 +116,7 @@ async function signIn() {
     const status = resp.status || resp.statusCode || 0;
     let data = null;
     try { data = JSON.parse(resp.body); } catch (e) {}
+    if (status === 401 || status === 403 || (data && data.code !== 0)) $.setdata("1", EXPIRED_KEY);
     if (data && data.code === 0) {
       notifyMsgs.push(data.todayFirstCheckIn ? "签到成功（今日首次）" : "今日已签到");
     } else if (status === 415) {
