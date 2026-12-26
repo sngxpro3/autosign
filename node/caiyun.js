@@ -36,6 +36,7 @@ function accounts(envName) {
 }
 
 (async () => {
+  await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
   const list = accounts("CAIYUN_CHECKIN_REQ");
   if (!list.length) return console.log("未填写环境变量 CAIYUN_CHECKIN_REQ");
   const codes = accounts("CAIYUN_CODE_REQ");
