@@ -36,6 +36,7 @@ function accounts(envName) {
 }
 
 (async () => {
+  await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
   const list = accounts("NBAPI_CHECKIN_REQ");
   if (!list.length) return console.log("未填写环境变量 NBAPI_CHECKIN_REQ");
   for (const req of list) {
