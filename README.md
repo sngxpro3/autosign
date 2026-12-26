@@ -6,15 +6,16 @@
 
 **Loon 自动签到脚本总仓库 · 配置一次，全自动签到**
 
-每个脚本独立子目录 · 总一键插件订阅全部 · BoxJs 总订阅
+打开 App 自动捕获登录态 · 每天定时重放签到 · 结果通知 · BoxJs 可视化设置
 
 [![Platform](https://img.shields.io/badge/Loon-Plugin-purple?style=for-the-badge)](https://github.com/sngxpro3/autosign)
+[![Scripts](https://img.shields.io/badge/Scripts-2-orange?style=for-the-badge)](https://github.com/sngxpro3/autosign)
 [![Stars](https://img.shields.io/github/stars/sngxpro3/autosign?style=for-the-badge&color=f59e0b)](https://github.com/sngxpro3/autosign/stargazers)
 
-作者 **少年歌行 pro**
+作者 **少年歌行 pro** · 开发者 **公众号少年歌行pro**
 
 > 📢 **欢迎加入少年歌行 Telegram 频道：[@sngxpost](https://t.me/sngxpost)**
-> 频道持续更新 iOS 开源项目、IPA 分享、工具资讯与教程，新签到脚本第一时间发布。
+> 频道持续更新 iOS 开源项目、IPA 分享、Loon 插件脚本、工具资讯与教程，新签到脚本与更新第一时间发布。
 >
 > <img src="https://raw.githubusercontent.com/sngxpro3/Getipa/main/tg-channel-qr.png" alt="少年歌行 Telegram 频道二维码 @sngxpost" width="180">
 
@@ -22,41 +23,145 @@
 
 ---
 
-## 📑 脚本目录
+## 📑 目录
 
-| 脚本 | 功能 | 子目录 | 单装插件 |
-|---|---|---|---|
-| 🎮 游民星空自动签到 | 打开 App 自动捕获存 BoxJs，每天定时重放，无需 MITM | [gamersky](gamersky/) | [gamersky.lpx](https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx) |
-| 🐟 Nbapi 每日签到 | 打开签到页自动捕获登录态，每天定时签到领 5–20 额度 | [nbapi](nbapi/) | [nbapi.lpx](https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.lpx) |
+- [✨ 功能](#-功能)
+- [📋 脚本目录](#-脚本目录)
+- [📥 总一键订阅（全部脚本）](#-总一键订阅全部脚本)
+- [🎮 分脚本单独安装](#-分脚本单独安装)
+- [🚀 通用使用方式](#-通用使用方式)
+- [📦 BoxJs 设置教程](#-boxjs-设置教程)
+- [🔐 隐私](#-隐私)
+- [📝 更新日志](#-更新日志)
+- [⚠️ 免责声明](#️-免责声明)
+
+---
+
+## ✨ 功能
+
+> 📦 **配置一次，全自动签到**
+> 自动捕获 · 定时重放 · 结果通知 · 登录失效重开 App 即刷新
+
+| | 功能 | 一句话 |
+|---|---|---|
+| 🎯 | **自动捕获** | 打开对应 App / 网页即捕获签到请求，存入本地持久化 |
+| ⏰ | **定时签到** | 每天自动执行，签到时间可在插件参数里改 cron |
+| 🔔 | **结果通知** | 签到成功 / 今日已签到 / 失败原因，一眼看清 |
+| 📦 | **BoxJs 设置** | 通知开关、捕获状态、上次结果可视化查看 |
+| 🔄 | **自动刷新** | 白天打开 App 自动更新捕获，登录失效重开一次即可 |
+| 🧩 | **两种装法** | 总一键订阅全部，或按子目录单独安装单个脚本 |
+
+---
+
+## 📋 脚本目录
+
+| 脚本 | 功能 | 默认时间 | MITM | 子目录 |
+|---|---|---|---|---|
+| 🎮 游民星空自动签到 | 打开 App 自动捕获，每天定时重放签到 | 00:05 | 无需 | [gamersky](gamersky/) |
+| 🐟 Nbapi 每日签到 | 打开签到页自动捕获登录态，每天领 5–20 额度 | 00:06 | 需要 | [nbapi](nbapi/) |
 
 ---
 
 ## 📥 总一键订阅（全部脚本）
 
-一键导入（在 iPhone 上点开）：
+在 iPhone 上点下面按钮，一键拉起 Loon 导入全部脚本：
+
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fautosign.lpx)
+
+如果按钮点不开，复制下面链接到 Safari 打开，或在 Loon「插件」里手动添加：
 
 ```
 loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fautosign.lpx
 ```
 
-或在 Loon「插件」里添加插件链接：
-
 ```
 https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.lpx
 ```
 
-BoxJs 总订阅（可选）：`https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json`
+---
 
-只想装单个脚本的，按上表点进子目录看用法教学，装子目录里的插件即可。
+## 🎮 分脚本单独安装
+
+只想装单个脚本的，不用装总一键，按下面对应脚本一键导入即可；每个子目录里也有独立的用法教学 README。
+
+### 🎮 游民星空自动签到
+
+打开游民星空 App 自动捕获签到请求，每天 **00:05** 定时重放；接口为 http 明文，**无需 MITM、不装证书**。详细教学见 [gamersky/README.md](gamersky/README.md)。
+
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fgamersky%2Fgamersky.lpx)
+
+```
+loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fgamersky%2Fgamersky.lpx
+```
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx
+```
+
+### 🐟 Nbapi 每日签到
+
+公益 API 站点 [nbapi.moyuhut.top](https://nbapi.moyuhut.top) 每日签到，每天 **00:06** 自动领取 5–20 额度；**需要开启 MitM**（插件已声明解密域名）。详细教学见 [nbapi/README.md](nbapi/README.md)。
+
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fnbapi%2Fnbapi.lpx)
+
+```
+loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fnbapi%2Fnbapi.lpx
+```
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.lpx
+```
 
 ---
 
 ## 🚀 通用使用方式
 
-1. 安装并启用插件（总一键或单个），确保 Loon 的「JS 脚本」总开关开启。
-2. 打开一次对应 App 并登录，看到「捕获成功」通知即完成配置。
-3. 之后每天自动签到并通知；签到时间可在插件参数里改（cron 表达式）。
-4. 登录失效或重放失败时，重新打开一次 App 即可刷新捕获。
+1. 安装并启用插件（总一键或单个），确保 Loon 的「JS 脚本」总开关开启；Nbapi 还需开启 MitM 总开关。
+2. 打开一次对应 App / 签到页并登录，看到「捕获成功」通知即完成配置。
+3. 之后每天自动签到并通知；签到时间可在插件详情参数里改，填 cron 表达式（如 `0 8 * * *` 为每天 08:00）。
+4. 登录失效或重放失败时，重新打开一次 App / 签到页即可刷新捕获。
+
+---
+
+## 📦 BoxJs 设置教程
+
+BoxJs 是可选的，不装也能正常签到；装了可以可视化开关通知、查看捕获状态和上次签到结果。
+
+### 1. 先装 BoxJs 本体
+
+BoxJs 需要先在 Loon 里安装 BoxJs 插件并开启 MitM（解密 `boxjs.com`），已有 BoxJs 的跳过这步。插件与教程见 BoxJs 官方仓库 [chavyleung/scripts](https://github.com/chavyleung/scripts)。
+
+### 2. 添加本仓库订阅
+
+1. 在 iPhone 浏览器打开 [boxjs.com](https://boxjs.com)（需 Loon 正在运行）。
+2. 点右上角「添加订阅」，粘贴总订阅链接（二选一，总订阅含全部脚本）：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json
+```
+
+只装单个脚本的也可以加对应子订阅：
+
+| 脚本 | BoxJs 子订阅 |
+|---|---|
+| 🎮 游民星空 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.boxjs.json` |
+| 🐟 Nbapi | `https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.boxjs.json` |
+
+3. 保存后回到 BoxJs 首页，就能看到「游民星空签到」「Nbapi 每日签到」两个应用卡片。
+
+### 3. 常用设置
+
+| 设置项 | 说明 |
+|---|---|
+| 签到通知（`gamersky_notify` / `moyuhut_notify`） | 是否发送签到结果通知，默认开 |
+| 签到请求 / 登录态（自动捕获） | 由脚本自动写入，**无需手填、不要修改、不要外传** |
+| 上次签到结果（`moyuhut_last_result`） | Nbapi 最近一次签到的时间、状态码与响应体，只读查看 |
+
+> ⚠️ 捕获字段含登录态（Cookie 等），只存在你设备本地。**不要把 BoxJs 里捕获内容发给任何人。**
 
 ---
 
@@ -69,7 +174,8 @@ BoxJs 总订阅（可选）：`https://raw.githubusercontent.com/sngxpro3/autosi
 
 ## 📝 更新日志
 
-- **2026-12-25**：建总仓库 autosign，游民星空自动签到迁入 `gamersky/` 子目录，对外分享改用新地址；根目录提供总一键插件与 BoxJs 总订阅。
+- **2026-12-26**：README 参照 Getipa 美化格式重写：频道介绍、分脚本单独安装与一键拉起 Loon、BoxJs 设置教程。
+- **2026-12-25**：建总仓库 autosign，游民星空自动签到迁入 `gamersky/` 子目录，Nbapi 每日签到迁入 `nbapi/` 子目录；根目录提供总一键插件与 BoxJs 总订阅。
 
 ---
 
