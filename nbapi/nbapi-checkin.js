@@ -28,6 +28,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
   } catch (e) { console.log("捕获失败: " + e); }
   $done({});
 } else {
+  setTimeout(function () { // 随机延迟0-30秒错峰
   const raw = $persistentStore.read(KEY);
   if (!raw) { notify("未捕获", "请先打开一次签到页完成捕获"); $done(); }
   else {
@@ -57,4 +58,5 @@ if (typeof $request !== "undefined" && $request && $request.url) {
       });
     }
   }
+}, Math.floor(Math.random()*30000));
 }
