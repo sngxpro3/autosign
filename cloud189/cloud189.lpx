@@ -1,0 +1,17 @@
+#!name=天翼云盘自动签到
+#!desc=打开签到页自动捕获签到请求存入 BoxJs，每天 00:07 自动重放签到领空间；需开启 MitM，配置后全自动运行｜频道 @sngxpost
+#!author=少年歌行 pro
+#!tag=签到
+#!homepage=https://github.com/sngxpro3/autosign/tree/main/cloud189
+#!icon=https://cloud.189.cn/favicon.ico
+#!date=2026-12-27 00:05:00
+
+[Argument]
+checkin_time = input,"7 0 * * *",tag=签到时间（cron）
+
+[Script]
+http-request ^https://api\.cloud\.189\.cn/mkt/userSign\.action script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js, timeout=10, tag=天翼云盘获取签到请求
+cron ${checkin_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js") with tag="天翼云盘签到", timeout=60
+
+[Mitm]
+hostname = api.cloud.189.cn
