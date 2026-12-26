@@ -66,9 +66,9 @@
 
 在 iPhone 上点下面按钮，一键拉起 Loon 导入全部脚本：
 
-[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fautosign.lpx)
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](https://sngxpro3.github.io/autosign/?p=autosign)
 
-如果按钮点不开，复制下面链接到 Safari 打开，或在 Loon「插件」里手动添加：
+按钮会先打开跳转页再自动拉起 Loon；如果没反应，复制下面链接到 Safari 打开，或在 Loon「插件」里手动添加：
 
 ```
 loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fautosign.lpx
@@ -88,7 +88,7 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.lpx
 
 打开游民星空 App 自动捕获签到请求，每天 **00:05** 定时重放；接口为 http 明文，**无需 MITM、不装证书**。详细教学见 [gamersky/README.md](gamersky/README.md)。
 
-[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fgamersky%2Fgamersky.lpx)
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](https://sngxpro3.github.io/autosign/?p=gamersky)
 
 ```
 loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fgamersky%2Fgamersky.lpx
@@ -104,7 +104,7 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx
 
 公益 API 站点 [nbapi.moyuhut.top](https://nbapi.moyuhut.top) 每日签到，每天 **00:06** 自动领取 5–20 额度；**需要开启 MitM**（插件已声明解密域名）。详细教学见 [nbapi/README.md](nbapi/README.md)。
 
-[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fnbapi%2Fnbapi.lpx)
+[![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](https://sngxpro3.github.io/autosign/?p=nbapi)
 
 ```
 loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosign%2Fmain%2Fnbapi%2Fnbapi.lpx
