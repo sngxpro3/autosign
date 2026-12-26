@@ -4,7 +4,7 @@
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/caiyun
 #!date=2026-12-27 00:52:00
-#!icon=https://www.139.com/favicon.ico
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8b/b5/7b/8bb57b44-172f-73a1-905f-e2f2b1d17ce0/AppIcon-0-0-1x_U007ephone-0-5-0-sRGB-85-220-0.png/512x512bb.jpg
 
 [Argument]
 checkin_time = input,"9 0 * * *",tag=签到时间（cron）
