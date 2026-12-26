@@ -1,5 +1,5 @@
 /*
-夸克网盘天天抽大奖（Node 版 · 青龙面板 / 呆呆面板通用）
+夸克网盘签到+天天抽大奖（Node 版 · 青龙面板 / 呆呆面板通用）
 作者：少年歌行 pro｜频道：@sngxpost（https://t.me/sngxpost）
 
 拉取方式：
@@ -37,8 +37,16 @@ function accounts(envName) {
 
 (async () => {
   await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
+  const signs = accounts("QUARK_SIGN_REQ");
+  for (const req of signs) {
+    const r = await request("POST", req.url, req.headers, req.body || "");
+    let o=null; try{o=JSON.parse(r.data);}catch(e){}
+    const reward=o&&o.data?o.data.sign_daily_reward:null;
+    if (r.status===200 && o && o.code===0) console.log("签到成功"+(reward?"，获得 "+(reward/1048576).toFixed(0)+"MB 空间":""));
+    else console.log("签到异常 HTTP "+r.status+" "+r.data.slice(0,150)+"（登录态可能失效，重新捕获填写）");
+  }
   const list = accounts("QUARK_LOTTERY_REQ");
-  if (!list.length) return console.log("未填写环境变量 QUARK_LOTTERY_REQ");
+  if (!list.length && !signs.length) return console.log("未填写环境变量 QUARK_SIGN_REQ / QUARK_LOTTERY_REQ");
   for (const req of list) {
     const r = await request("GET", req.url, req.headers, "");
     let o=null; try{o=JSON.parse(r.data);}catch(e){}
