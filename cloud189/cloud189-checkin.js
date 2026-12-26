@@ -7,6 +7,8 @@ https://api.cloud.189.cn/mkt/userSign.action，响应 XML：
 result=1 签到成功（resultTip 如「获得39M空间」），result=-1 今日已签到。
 本脚本捕获完整请求头（含登录态）存本地，cron 定时重放并解析 XML 判定。
 接口为 https，需 MITM 声明 api.cloud.189.cn。登录态只存本地，不打日志、不进通知。
+失效流程（全脚本统一规范）：签到判定登录失效时记失效标记并通知开 App 刷新；
+下次捕获到新登录态时弹窗「登录态已刷新」并清标记；平时刷新静默。
 
 [Loon]
 [Script]
@@ -39,6 +41,7 @@ const $ = new Env("天翼云盘签到");
 const REQ_KEY = "cloud189_checkin_req";
 const NOTIFY_KEY = "cloud189_notify";
 const RESULT_KEY = "cloud189_last_result";
+const EXPIRED_KEY = "cloud189_token_expired";
 const notifyMsgs = [];
 
 !(async () => {
@@ -64,7 +67,11 @@ function getRequest() {
   const req = { url: $request.url, method: "GET", headers, body: "", time: Date.now() };
   const old = $.getdata(REQ_KEY);
   $.setdata(JSON.stringify(req), REQ_KEY);
-  if (!old) $.msg($.name, "", "捕获成功，之后将自动签到");
+  if (!old) $.msg($.name, "捕获成功", "已保存登录态，之后每天自动签到");
+  else if ($.getdata(EXPIRED_KEY) === "1") {
+    $.setdata("", EXPIRED_KEY);
+    $.msg($.name, "登录态已刷新", "失效的登录态已更新，下次自动签到恢复正常");
+  }
   $.done({});
 }
 
@@ -83,7 +90,10 @@ function signIn() {
       const tip = (String(data).match(/<resultTip>([^<]*)<\/resultTip>/) || [])[1] || "";
       if (status === 200 && result === "1") notifyMsgs.push("签到成功" + (tip ? "，" + tip : ""));
       else if (status === 200 && result === "-1") notifyMsgs.push("今日已签到" + (tip ? "（" + tip + "）" : ""));
-      else notifyMsgs.push("签到结果未知，HTTP " + status + (tip ? "，" + tip : ""));
+      else {
+        $.setdata("1", EXPIRED_KEY);
+        notifyMsgs.push("登录态可能已失效，HTTP " + status + (tip ? "，" + tip : "") + "；请打开一次天翼云盘签到页刷新，刷新成功会再通知");
+      }
       if (stale) notifyMsgs.push("捕获已超过 36 小时，若失败请重开签到页刷新");
       resolve();
     });
