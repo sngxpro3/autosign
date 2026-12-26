@@ -1,0 +1,16 @@
+#!name=阿里云盘自动签到
+#!desc=打开签到页领取一次自动捕获请求，每天 00:10 自动签到领奖；需开启 MitM｜频道 @sngxpost
+#!author=少年歌行 pro
+#!tag=签到
+#!homepage=https://github.com/sngxpro3/autosign/tree/main/aliyun
+#!date=2026-12-27 01:20:00
+
+[Argument]
+checkin_time = input,"10 0 * * *",tag=签到时间（cron）
+
+[Script]
+http-request ^https://member\.(aliyundrive|alipan)\.com/v[12]/activity/sign_in_(list|reward) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js, requires-body=true, timeout=10, tag=阿里云盘获取签到请求
+cron ${checkin_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js") with tag="阿里云盘签到", timeout=60
+
+[Mitm]
+hostname = member.aliyundrive.com, member.alipan.com
