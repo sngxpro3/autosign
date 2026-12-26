@@ -5,6 +5,7 @@
 // 作者频道：https://t.me/sngxpost
 const KEY = "moyuhut_checkin_req";
 const RESULT_KEY = "moyuhut_last_result";
+const EXPIRED_KEY = "moyuhut_token_expired";
 const TITLE = "Nbapi 每日签到";
 const CLAIM_URL = "https://nbapi.moyuhut.top/api/v1/user/daily-checkin/claim";
 function notify(sub, body) {
@@ -20,7 +21,10 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     const old = $persistentStore.read(KEY);
     $persistentStore.write(JSON.stringify({ url: CLAIM_URL, headers: headers, time: Date.now() }), KEY);
     if (!old) notify("捕获成功", "已保存登录态，之后每天自动签到");
-    else console.log("Nbapi 登录态已刷新");
+    else if ($persistentStore.read(EXPIRED_KEY) === "1") {
+      $persistentStore.write("", EXPIRED_KEY);
+      notify("Token 已刷新", "失效的登录态已更新，下次自动签到恢复正常");
+    } else console.log("Nbapi 登录态已刷新");
   } catch (e) { console.log("捕获失败: " + e); }
   $done({});
 } else {
@@ -35,7 +39,10 @@ if (typeof $request !== "undefined" && $request && $request.url) {
       $httpClient.post({ url: CLAIM_URL, headers: headers, body: "{}", timeout: 15000 }, function (error, response, data) {
         const status = response ? response.status : 0;
         $persistentStore.write(JSON.stringify({ time: Date.now(), status: status, body: data || "", error: error ? String(error) : "" }), RESULT_KEY);
-        if (error) notify("请求失败", String(error));
+        if (status === 401 || String(data).indexOf("TOKEN_EXPIRED") >= 0) {
+          $persistentStore.write("1", EXPIRED_KEY);
+          notify("Token 已失效", "请打开一次 Nbapi 站点刷新登录态，刷新成功会再通知");
+        } else if (error) notify("请求失败", String(error));
         else {
           let msg = data || "";
           try {
