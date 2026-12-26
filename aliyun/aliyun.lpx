@@ -4,7 +4,7 @@
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/aliyun
 #!date=2026-12-27 01:20:00
-#!icon=https://www.aliyundrive.com/favicon.ico
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/39/3a/e9/393ae92d-ab7a-5347-a52a-8a6a4336c08e/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 
 [Argument]
 checkin_time = input,"10 0 * * *",tag=签到时间（cron）
