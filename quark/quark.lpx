@@ -4,6 +4,7 @@
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/quark
 #!date=2026-12-27 00:25:00
+#!icon=https://pan.quark.cn/favicon.ico
 
 [Argument]
 checkin_time = input,"8 0 * * *",tag=抽奖时间（cron）
