@@ -3,8 +3,8 @@
 #!author=少年歌行 pro
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/gamersky
-#!icon=https://www.gamersky.com/favicon.ico
 #!date=2026-12-25 09:00:00
+#!icon=https://www.gamersky.com/favicon.ico
 
 [Argument]
 checkin_time = input,"5 0 * * *",tag=签到时间（cron）
