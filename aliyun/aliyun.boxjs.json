@@ -8,11 +8,19 @@
       "name": "阿里云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "aliyun_refresh_token",
         "aliyun_signin_reward_req",
         "aliyun_notify",
         "aliyun_last_result"
       ],
       "settings": [
+        {
+          "id": "aliyun_refresh_token",
+          "name": "refresh_token（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开阿里云盘 App 自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "id": "aliyun_notify",
           "name": "签到通知",
