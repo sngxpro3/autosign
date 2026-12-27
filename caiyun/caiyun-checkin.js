@@ -27,6 +27,7 @@ const CODE_KEY = "caiyun_checkin_code_req";
 const NOTIFY_KEY = "caiyun_notify";
 const RESULT_KEY = "caiyun_last_result";
 const EXPIRED_KEY = "caiyun_token_expired";
+const AUTH_KEY = "caiyun_authorization";
 const notifyMsgs = [];
 
 !(async () => {
@@ -43,6 +44,12 @@ function getRequest() {
   for (const k of Object.keys($request.headers || {})) {
     if (/^(host|content-length|connection|accept-encoding)$/i.test(k)) continue;
     headers[k] = $request.headers[k];
+  }
+  const auth = headers["Authorization"] || headers["authorization"];
+  if (auth && auth.length > 40) {
+    const oldAuth = $.getdata(AUTH_KEY);
+    $.setdata(auth, AUTH_KEY);
+    if (!oldAuth) $.msg($.name, "保活捕获成功", "已保存长期 authorization，之后自动续期签到");
   }
   const req = { url: $request.url, method: "GET", headers, time: Date.now() };
   if ($request.url.indexOf("getCode") >= 0) { $.setdata(JSON.stringify(req), CODE_KEY); $.done({}); return; }
@@ -67,6 +74,8 @@ async function signIn() {
   const raw = $.getdata(REQ_KEY);
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次移动云盘签到页"); return; }
   let req; try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重开签到页刷新"); return; }
+  const auth = $.getdata(AUTH_KEY);
+  if (auth) { req.headers = req.headers || {}; req.headers["Authorization"] = auth; delete req.headers["authorization"]; }
   const codeRaw = $.getdata(CODE_KEY);
   if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
   const r = await get(req);
