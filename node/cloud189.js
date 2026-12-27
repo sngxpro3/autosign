@@ -9,9 +9,10 @@
   直链下载：https://raw.githubusercontent.com/sngxpro3/autosign/main/node/cloud189.js
 
 填写说明：
-  环境变量 CLOUD189_CHECKIN_REQ = 手机 Loon 版捕获的请求 JSON（整段粘贴，不要改格式）。
-  获取方法：Loon 装同名插件打开 App/签到页捕获后，在 BoxJs 对应应用里
-  复制捕获字段（cloud189_checkin_req）的值；或用 Loon 脚本探针导出。含登录态，不要外传。
+  环境变量 CLOUD189_REFRESH_TOKEN = 天翼云盘 refreshToken（长期凭证，自动续期签到）。
+  获取方法：扫码登录工具（如 fadetube/cloud189-checkin 的 login 命令）扫码后
+  从授权文件复制 refreshToken；或 Loon 版保活捕获成功后在 BoxJs 复制
+  cloud189_refresh_token。含登录态，不要外传。续期接口限流会自动重试。
   
   多账号：环境变量值用 & 或换行分隔多段 JSON，逐个执行。
 */
@@ -37,12 +38,23 @@ function accounts(envName) {
 
 (async () => {
   await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
-  const list = accounts("CLOUD189_CHECKIN_REQ");
-  if (!list.length) return console.log("未填写环境变量 CLOUD189_CHECKIN_REQ");
-  for (const req of list) {
-    const r = await request("GET", req.url, req.headers, "");
-    const result=(r.data.match(/<result>(-?\d+)<\/result>/)||[])[1];
-    const tip=(r.data.match(/<resultTip>([^<]*)<\/resultTip>/)||[])[1]||"";
+  const tokens = (process.env.CLOUD189_REFRESH_TOKEN || "").split(/\n|&/).map(s=>s.trim()).filter(Boolean);
+  if (!tokens.length) return console.log("未填写环境变量 CLOUD189_REFRESH_TOKEN");
+  for (const rt of tokens) {
+    let access = "";
+    for (let i = 0; i < 20 && !access; i++) {
+      const rr = await request("GET", "https://open.e.189.cn/api/oauth2/refreshToken.do?clientId=8025431004&grantType=refresh_token&format=json&refreshToken=" + encodeURIComponent(rt), {}, "");
+      try { const o = JSON.parse(rr.data); if (o.accessToken) access = o.accessToken; } catch (e) {}
+      if (!access) await new Promise(r=>setTimeout(r,3000));
+    }
+    if (!access) { console.log("续期失败（限流或凭证失效，重新扫码获取）"); continue; }
+    const sr = await request("GET", "https://api.cloud.189.cn/getSessionForPC.action?appId=8025431004&clientType=TELEPC&version=6.2&channelId=web_cloud.189.cn&accessToken=" + encodeURIComponent(access), {}, "");
+    const sm = sr.data.match(/<sessionKey>([^<]+)<\/sessionKey>/);
+    if (!sm) { console.log("换取 sessionKey 失败"); continue; }
+    const r = await request("GET", "https://cloud.189.cn/api/portal/mkt/userSign.action?clientType=TELEANDROID&version=9.0.6&model=KB2000&sessionKey=" + encodeURIComponent(sm[1]), {}, "");
+    let result=(r.data.match(/<result>(-?\d+)<\/result>/)||[])[1];
+    let tip=(r.data.match(/<resultTip>([^<]*)<\/resultTip>/)||[])[1]||"";
+    try { const o=JSON.parse(r.data); if (typeof o.isSign!=="undefined"){ result=o.isSign?"-1":"1"; if(o.netdiskBonus) tip="奖励 "+o.netdiskBonus+" MB"; } } catch(e){}
     if (r.status===200 && result==="1") console.log("签到成功，"+tip);
     else if (r.status===200 && result==="-1") console.log("今日已签到（"+tip+"）");
     else console.log("签到失败 HTTP "+r.status+" "+r.data.slice(0,150)+"（登录态可能失效，重新捕获填写）");
