@@ -63,6 +63,17 @@ function getSignRequest() {
   } catch (e) { $.logErr(e); }
 }
 
+function monthAdd(key, amount) {
+  try {
+    const mk = new Date().toISOString().slice(0, 7);
+    const rec = JSON.parse($.getdata(key) || "{}");
+    let total = rec.month === mk ? (rec.total || 0) : 0;
+    let days = rec.month === mk ? (rec.days || 0) : 0;
+    if (amount) { total += amount; days += 1; $.setdata(JSON.stringify({ month: mk, total, days }), key); }
+    return { total, days };
+  } catch (e) { return { total: 0, days: 0 }; }
+}
+
 async function signIn() {
   const raw = $.getdata(SIGN_KEY);
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请打开夸克网盘签到页点一次签到"); return; }
@@ -75,7 +86,7 @@ async function signIn() {
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const reward = obj && obj.data ? obj.data.sign_daily_reward : null;
   if (r.status === 200 && obj && obj.code === 0) {
-    notifyMsgs.push("签到成功" + (reward ? "，获得 " + (reward / 1048576).toFixed(0) + "MB 空间" : ""));
+    const mb = reward ? Math.round(reward / 1048576) : 0; const m = monthAdd("quark_month_bonus", mb); notifyMsgs.push("签到成功" + (mb ? "，获得 " + mb + "MB 空间" : "") + (m.total ? "\n本月累计获得 " + m.total + "MB 空间（已签 " + m.days + " 天）" : ""));
   } else {
     $.setdata("1", EXPIRED_KEY);
     notifyMsgs.push("签到结果异常，HTTP " + r.status + " " + r.data.slice(0, 120) + "；登录态可能失效，请打开签到页点签到刷新，刷新成功会再通知");
