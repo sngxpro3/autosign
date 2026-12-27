@@ -103,7 +103,7 @@ async function refreshSession(req) {
   const rt = $.getdata(REFRESH_KEY);
   if (!rt) return false;
   let access = "";
-  for (let i = 0; i < 5 && !access; i++) {
+  for (let i = 0; i < 20 && !access; i++) {
     const r = await httpGet("https://open.e.189.cn/api/oauth2/refreshToken.do?clientId=8025431004&grantType=refresh_token&format=json&refreshToken=" + encodeURIComponent(rt));
     let o = null; try { o = JSON.parse(r.data); } catch (e) {}
     if (o && o.accessToken) { access = o.accessToken; if (o.refreshToken) $.setdata(o.refreshToken, REFRESH_KEY); }
