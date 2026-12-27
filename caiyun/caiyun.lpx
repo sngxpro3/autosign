@@ -1,5 +1,5 @@
 #!name=移动云盘自动签到
-#!desc=打开签到页自动捕获签到请求，每天 00:09 自动签到；需开启 MitM｜频道 @sngxpost
+#!desc=打开签到页自动捕获签到请求，每天 00:10 自动签到；需开启 MitM｜频道 @sngxpost
 #!author=少年歌行 pro
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/caiyun
@@ -7,7 +7,7 @@
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/8b/b5/7b/8bb57b44-172f-73a1-905f-e2f2b1d17ce0/AppIcon-0-0-1x_U007ephone-0-5-0-sRGB-85-220-0.png/512x512bb.jpg
 
 [Argument]
-checkin_time = input,"9 0 * * *",tag=签到时间（cron）
+checkin_time = input,"10 0 * * *",tag=签到时间（cron）
 
 [Script]
 http-request ^https://m\.mcloud\.139\.com/ycloud/signin/page/(startSignIn|getCode) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun-checkin.js, timeout=10, tag=移动云盘获取签到请求
