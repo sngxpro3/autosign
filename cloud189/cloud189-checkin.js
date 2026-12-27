@@ -120,6 +120,7 @@ async function refreshSession(req) {
 function signIn() {
   return new Promise((resolve) => {
     const raw = $.getdata(REQ_KEY);
+    if (!$.getdata(REFRESH_KEY)) { notifyMsgs.push("尚未首次授权：请用扫码登录工具（如 fadetube/cloud189-checkin 的 login 命令）扫码获取 refreshToken，填入 BoxJs 的 cloud189_refresh_token 字段；之后每天自动续期签到"); return resolve(); }
     if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次天翼云盘签到页"); return resolve(); }
     let req;
     try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重新打开签到页刷新"); return resolve(); }
