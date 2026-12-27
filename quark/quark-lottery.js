@@ -102,8 +102,15 @@ function getRequest() {
 }
 
 function drawOnce(req) {
+  let url = req.url;
+  try {
+    const u = new URL(url);
+    if (u.searchParams.has("requestId")) u.searchParams.set("requestId", String(Date.now()) + Math.floor(Math.random() * 100000));
+    if (u.searchParams.has("__t")) u.searchParams.set("__t", String(Date.now()));
+    url = u.toString();
+  } catch (e) {}
   return new Promise((resolve) => {
-    $.http.get({ url: req.url, headers: req.headers }, (err, resp, data) => {
+    $.http.get({ url, headers: req.headers }, (err, resp, data) => {
       resolve({ err, status: resp ? resp.status : 0, data: String(data || "") });
     });
   });
