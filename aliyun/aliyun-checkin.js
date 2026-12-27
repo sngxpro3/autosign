@@ -122,16 +122,23 @@ async function signIn() {
     notifyMsgs.push("登录态可能已失效，HTTP " + lr.status + "；请打开阿里云盘签到页刷新，刷新成功会再通知");
     return;
   }
-  const today = infos[0];
+  const count = parseInt(lo.result.signInCount, 10) || infos.length;
+  const today = infos.find((it) => parseInt(it.day, 10) === count) || infos[0];
   const day = parseInt(today.day, 10);
+  const rewardNames = (it) => (it.rewards || []).map((r) => r.name).filter(Boolean);
+  const monthRewards = {};
+  infos.filter((it) => it.status === "normal").forEach((it) => rewardNames(it).forEach((n) => { monthRewards[n] = (monthRewards[n] || 0) + 1; }));
+  const monthText = Object.keys(monthRewards).map((n) => n + (monthRewards[n] > 1 ? "×" + monthRewards[n] : "")).join("、");
+  const summary = "本月已签 " + count + " 天" + (monthText ? "，累计获得：" + monthText : "");
   const rr = await post(rewardReq, JSON.stringify({ signInDay: day }));
   if (rr.err) { notifyMsgs.push("领奖请求失败：" + rr.err); return; }
   $.setdata(JSON.stringify({ time: new Date().toISOString(), status: rr.status, body: rr.data.slice(0, 500) }), RESULT_KEY);
   let ro = null; try { ro = JSON.parse(rr.data); } catch (e) {}
+  const todayRewards = rewardNames(today).join("、");
   if (rr.status === 200 && ro && ro.success === true && ro.result)
-    notifyMsgs.push("签到成功，获得" + (ro.result.notice || ro.result.name || "奖励"));
+    notifyMsgs.push("签到成功，今日获得：" + (todayRewards || ro.result.notice || ro.result.name || "奖励") + "\n" + summary);
   else if (rr.status === 200 && ro && ro.success === true)
-    notifyMsgs.push("签到接口已响应（今日可能已领取）");
+    notifyMsgs.push("今日已签到" + (todayRewards ? "，今日奖励：" + todayRewards : "") + "\n" + summary);
   else {
     $.setdata("1", EXPIRED_KEY);
     notifyMsgs.push("领奖异常，HTTP " + rr.status + " " + rr.data.slice(0, 100) + "；登录态可能失效，请打开签到页刷新，刷新成功会再通知");
