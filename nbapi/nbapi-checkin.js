@@ -65,7 +65,7 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
           let msg = data || "";
           try {
             const j = JSON.parse(data); const d = j.data || {};
-            if (j.code === 0 && d.claimed) msg = "签到成功，获得 " + d.reward + " 额度，余额 $" + Number(d.balance).toFixed(2);
+            if (j.code === 0 && d.claimed) { const mk=new Date().toISOString().slice(0,7); let rec={}; try{rec=JSON.parse($persistentStore.read("moyuhut_month_reward")||"{}")}catch(e){} let total=rec.month===mk?(rec.total||0):0; total+=Number(d.reward)||0; $persistentStore.write(JSON.stringify({month:mk,total:total}),"moyuhut_month_reward"); msg = "签到成功，获得 " + d.reward + " 额度，余额 $" + Number(d.balance).toFixed(2) + "\n本月累计获得 " + total.toFixed(2) + " 额度"; }
             else if (j.code === 0 && d.already_checked_in) msg = "今日已签到，余额 $" + Number(d.balance).toFixed(2);
             else msg = "code=" + j.code + " " + (j.message || JSON.stringify(j));
           } catch (e) {}
