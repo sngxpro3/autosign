@@ -8,7 +8,7 @@
 #!icon=https://nbapi.moyuhut.top/site-logo.png
 
 [Argument]
-checkin_time = input,"6 0 * * *",tag=签到时间（cron）
+checkin_time = input,"10 0 * * *",tag=签到时间（cron）
 
 [Script]
 http-request ^https://nbapi\.moyuhut\.top/api/v1/user/daily-checkin script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi-checkin.js, timeout=10, tag=Nbapi 获取登录态
