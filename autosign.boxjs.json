@@ -33,12 +33,20 @@
       "author": "@少年歌行 pro",
       "id": "sngxlite.nbapi",
       "keys": [
+        "moyuhut_refresh_token",
         "moyuhut_checkin_req",
         "moyuhut_notify",
         "moyuhut_last_result"
       ],
       "name": "Nbapi 每日签到",
       "settings": [
+        {
+          "id": "moyuhut_refresh_token",
+          "name": "refresh_token（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开 Nbapi 站点自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "desc": "是否发送签到结果通知",
           "id": "moyuhut_notify",
@@ -68,11 +76,19 @@
       "name": "天翼云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "cloud189_refresh_token",
         "cloud189_checkin_req",
         "cloud189_notify",
         "cloud189_last_result"
       ],
       "settings": [
+        {
+          "id": "cloud189_refresh_token",
+          "name": "refreshToken（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开天翼云盘 App 登录自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "id": "cloud189_notify",
           "name": "签到通知",
@@ -136,11 +152,19 @@
       "name": "移动云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "caiyun_authorization",
         "caiyun_checkin_req",
         "caiyun_notify",
         "caiyun_last_result"
       ],
       "settings": [
+        {
+          "id": "caiyun_authorization",
+          "name": "jwttoken（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开移动云盘签到页自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "id": "caiyun_notify",
           "name": "签到通知",
@@ -170,11 +194,19 @@
       "name": "阿里云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "aliyun_refresh_token",
         "aliyun_signin_reward_req",
         "aliyun_notify",
         "aliyun_last_result"
       ],
       "settings": [
+        {
+          "id": "aliyun_refresh_token",
+          "name": "refresh_token（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开阿里云盘 App 自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "id": "aliyun_notify",
           "name": "签到通知",
