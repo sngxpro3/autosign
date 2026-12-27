@@ -1,5 +1,5 @@
 #!name=夸克网盘签到+天天抽大奖
-#!desc=打开活动页点抽奖自动捕获请求，每天 00:08 自动抽大奖；需开启 MitM｜频道 @sngxpost
+#!desc=打开活动页点抽奖自动捕获请求，每天 00:10 自动抽大奖；需开启 MitM｜频道 @sngxpost
 #!author=少年歌行 pro
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/quark
@@ -7,7 +7,7 @@
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/02/69/e1/0269e1f4-1ace-5a2c-2067-75319a9e09fd/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 
 [Argument]
-checkin_time = input,"8 0 * * *",tag=抽奖时间（cron）
+checkin_time = input,"10 0 * * *",tag=抽奖时间（cron）
 
 [Script]
 http-request ^https://drive-member\.quark\.cn/1/clouddrive/capacity/growth/sign script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js, requires-body=true, timeout=10, tag=夸克签到获取请求
