@@ -1,5 +1,5 @@
 #!name=天翼云盘自动签到
-#!desc=装上即用：首次运行弹授权通知，点开在 App 内确认登录，之后每天 00:10 自动续期签到领空间｜频道 @sngxpost
+#!desc=装上即用：打开天翼云盘 App 登录一次自动捕获保活凭证，之后每天 00:10 自动续期签到领空间｜频道 @sngxpost
 #!author=少年歌行 pro
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/cloud189
