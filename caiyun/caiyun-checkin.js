@@ -70,6 +70,17 @@ function get(req) {
   });
 }
 
+function monthAdd(key, amount) {
+  try {
+    const mk = new Date().toISOString().slice(0, 7);
+    const rec = JSON.parse($.getdata(key) || "{}");
+    let total = rec.month === mk ? (rec.total || 0) : 0;
+    let days = rec.month === mk ? (rec.days || 0) : 0;
+    if (amount) { total += amount; days += 1; $.setdata(JSON.stringify({ month: mk, total, days }), key); }
+    return { total, days };
+  } catch (e) { return { total: 0, days: 0 }; }
+}
+
 async function signIn() {
   const raw = $.getdata(REQ_KEY);
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次移动云盘签到页"); return; }
@@ -83,8 +94,8 @@ async function signIn() {
   $.setdata(JSON.stringify({ time: new Date().toISOString(), status: r.status, body: r.data.slice(0, 500) }), RESULT_KEY);
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const res = obj && obj.result ? obj.result : {};
-  if (r.status === 200 && obj && obj.code === 0 && res.todaySignIn === true)
-    notifyMsgs.push("签到成功，本月已签 " + (res.signCount || "?") + " 天，签到积分 " + (res.signInPoints || 0));
+  if (r.status === 200 && obj && obj.code === 0 && res.todaySignIn === true) {
+    const m = monthAdd("caiyun_month_points", res.signInPoints || 0); notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天，累计积分 " + m.total); }
   else if (r.status === 200 && obj && obj.code === 0)
     notifyMsgs.push("签到接口已响应，今日状态未确认（todaySignIn=" + res.todaySignIn + "）");
   else {
