@@ -15,4 +15,4 @@ http-request ^https://api\.cloud\.189\.cn/mkt/userSign\.action script-path=https
 cron ${checkin_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js?v=2") with tag="天翼云盘签到", timeout=60
 
 [Mitm]
-hostname = api.cloud.189.cn
+hostname = 
