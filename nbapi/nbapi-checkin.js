@@ -6,6 +6,7 @@
 const KEY = "moyuhut_checkin_req";
 const RESULT_KEY = "moyuhut_last_result";
 const EXPIRED_KEY = "moyuhut_token_expired";
+const REFRESH_KEY = "moyuhut_refresh_token";
 const TITLE = "Nbapi 每日签到";
 const CLAIM_URL = "https://nbapi.moyuhut.top/api/v1/user/daily-checkin/claim";
 function notify(sub, body) {
@@ -13,7 +14,18 @@ function notify(sub, body) {
   if (on !== "false" && typeof $notification !== "undefined") $notification.post(TITLE, sub, body || "");
   console.log(TITLE + " " + sub + " " + (body || ""));
 }
-if (typeof $request !== "undefined" && $request && $request.url) {
+if (typeof $response !== "undefined" && $response && $request && /auth|login|token/.test($request.url)) {
+  try {
+    const o = JSON.parse(String($response.body || "{}"));
+    const rt = o.refresh_token || (o.data && o.data.refresh_token);
+    if (rt) {
+      const old = $persistentStore.read(REFRESH_KEY);
+      $persistentStore.write(rt, REFRESH_KEY);
+      if (!old) notify("保活捕获成功", "已保存 refresh_token，之后自动续期签到");
+    }
+  } catch (e) {}
+  $done({});
+} else if (typeof $request !== "undefined" && $request && $request.url) {
   try {
     const headers = Object.assign({}, $request.headers || {});
     delete headers["Content-Length"]; delete headers["content-length"];
@@ -37,6 +49,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     else {
       const headers = Object.assign({}, saved.headers);
       headers["Content-Type"] = "application/json";
+      const doClaim = function () {
       $httpClient.post({ url: CLAIM_URL, headers: headers, body: "{}", timeout: 15000 }, function (error, response, data) {
         const status = response ? response.status : 0;
         $persistentStore.write(JSON.stringify({ time: Date.now(), status: status, body: data || "", error: error ? String(error) : "" }), RESULT_KEY);
@@ -56,6 +69,20 @@ if (typeof $request !== "undefined" && $request && $request.url) {
         }
         $done();
       });
+      };
+      const rt = $persistentStore.read(REFRESH_KEY);
+      if (rt) {
+        $httpClient.post({ url: "https://nbapi.moyuhut.top/api/v1/auth/refresh", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ refresh_token: rt }), timeout: 15000 }, function (e2, r2, d2) {
+          try {
+            const o = JSON.parse(d2 || "{}");
+            const at = o.access_token || (o.data && o.data.access_token);
+            const nrt = o.refresh_token || (o.data && o.data.refresh_token);
+            if (at) headers["Authorization"] = "Bearer " + at;
+            if (nrt) $persistentStore.write(nrt, REFRESH_KEY);
+          } catch (e) {}
+          doClaim();
+        });
+      } else doClaim();
     }
   }
 }, Math.floor(Math.random()*30000));
