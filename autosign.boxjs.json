@@ -1,7 +1,4 @@
 {
-  "id": "sngxlite.app.sub",
-  "name": "Sngxlite 脚本订阅",
-  "author": "@少年歌行 pro",
   "apps": [
     {
       "author": "@少年歌行 pro",
@@ -26,17 +23,18 @@
           "type": "textarea",
           "val": ""
         }
-      ]
+      ],
+      "icon": "https://www.gamersky.com/favicon.ico"
     },
     {
       "author": "@少年歌行 pro",
-      "id": "sngxlite.nbapi",
+      "id": "sngxlite.moyuhut",
       "keys": [
         "moyuhut_checkin_req",
         "moyuhut_notify",
         "moyuhut_last_result"
       ],
-      "name": "Nbapi 每日签到",
+      "name": "摸鱼小屋签到",
       "settings": [
         {
           "desc": "是否发送签到结果通知",
@@ -60,138 +58,9 @@
           "val": ""
         }
       ]
-    },
-    {
-      "id": "sngxlite.cloud189",
-      "name": "天翼云盘签到",
-      "author": "@少年歌行 pro",
-      "keys": [
-        "cloud189_checkin_req",
-        "cloud189_notify",
-        "cloud189_last_result"
-      ],
-      "settings": [
-        {
-          "id": "cloud189_notify",
-          "name": "签到通知",
-          "type": "boolean",
-          "val": true,
-          "desc": "是否发送签到结果通知"
-        },
-        {
-          "id": "cloud189_checkin_req",
-          "name": "签到请求（自动捕获）",
-          "type": "textarea",
-          "val": "",
-          "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传"
-        },
-        {
-          "id": "cloud189_last_result",
-          "name": "上次签到结果",
-          "type": "textarea",
-          "val": "",
-          "desc": "最近一次签到的时间、状态码与响应体"
-        }
-      ]
-    },
-    {
-      "id": "sngxlite.quark",
-      "name": "夸克天天抽大奖",
-      "author": "@少年歌行 pro",
-      "keys": [
-        "quark_lottery_req",
-        "quark_lottery_notify",
-        "quark_lottery_last_result"
-      ],
-      "settings": [
-        {
-          "id": "quark_lottery_notify",
-          "name": "抽奖通知",
-          "type": "boolean",
-          "val": true,
-          "desc": "是否发送抽奖结果通知"
-        },
-        {
-          "id": "quark_lottery_req",
-          "name": "抽奖请求（自动捕获）",
-          "type": "textarea",
-          "val": "",
-          "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传"
-        },
-        {
-          "id": "quark_lottery_last_result",
-          "name": "上次抽奖结果",
-          "type": "textarea",
-          "val": "",
-          "desc": "最近一次抽奖的时间、状态码与响应体"
-        }
-      ]
-    },
-    {
-      "id": "sngxlite.caiyun",
-      "name": "移动云盘签到",
-      "author": "@少年歌行 pro",
-      "keys": [
-        "caiyun_checkin_req",
-        "caiyun_notify",
-        "caiyun_last_result"
-      ],
-      "settings": [
-        {
-          "id": "caiyun_notify",
-          "name": "签到通知",
-          "type": "boolean",
-          "val": true,
-          "desc": "是否发送签到结果通知"
-        },
-        {
-          "id": "caiyun_checkin_req",
-          "name": "签到请求（自动捕获）",
-          "type": "textarea",
-          "val": "",
-          "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传"
-        },
-        {
-          "id": "caiyun_last_result",
-          "name": "上次签到结果",
-          "type": "textarea",
-          "val": "",
-          "desc": "最近一次签到的时间、状态码与响应摘要"
-        }
-      ]
-    },
-    {
-      "id": "sngxlite.aliyun",
-      "name": "阿里云盘签到",
-      "author": "@少年歌行 pro",
-      "keys": [
-        "aliyun_signin_reward_req",
-        "aliyun_notify",
-        "aliyun_last_result"
-      ],
-      "settings": [
-        {
-          "id": "aliyun_notify",
-          "name": "签到通知",
-          "type": "boolean",
-          "val": true,
-          "desc": "是否发送签到结果通知"
-        },
-        {
-          "id": "aliyun_signin_reward_req",
-          "name": "签到请求（自动捕获）",
-          "type": "textarea",
-          "val": "",
-          "desc": "由捕获脚本自动写入，无需手填；含登录态，不要外传"
-        },
-        {
-          "id": "aliyun_last_result",
-          "name": "上次签到结果",
-          "type": "textarea",
-          "val": "",
-          "desc": "最近一次签到的时间、状态码与响应摘要"
-        }
-      ]
     }
-  ]
+  ],
+  "author": "@少年歌行 pro",
+  "id": "sngxlite.app.sub",
+  "name": "Sngxlite 脚本订阅"
 }
