@@ -8,11 +8,19 @@
       "name": "天翼云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "cloud189_refresh_token",
         "cloud189_checkin_req",
         "cloud189_notify",
         "cloud189_last_result"
       ],
       "settings": [
+        {
+          "id": "cloud189_refresh_token",
+          "name": "refreshToken（首次授权填写）",
+          "type": "textarea",
+          "val": "",
+          "desc": "首次授权：用扫码登录工具（如 fadetube/cloud189-checkin 的 login 命令）扫码获取 refreshToken 填入此处；之后自动续期。含登录态，不要外传"
+        },
         {
           "id": "cloud189_notify",
           "name": "签到通知",
