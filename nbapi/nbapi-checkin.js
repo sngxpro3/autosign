@@ -30,6 +30,7 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
     const headers = Object.assign({}, $request.headers || {});
     delete headers["Content-Length"]; delete headers["content-length"];
     delete headers["Host"]; delete headers["host"];
+      ["accept-encoding","priority","origin","referer","sec-fetch-site","sec-fetch-mode","sec-fetch-dest"].forEach(function(k){delete headers[k];});
     const old = $persistentStore.read(KEY);
     $persistentStore.write(JSON.stringify({ url: CLAIM_URL, headers: headers, time: Date.now() }), KEY);
     if (!old) notify("捕获成功", "已保存登录态，之后每天自动签到");
@@ -51,6 +52,7 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
       headers["Content-Type"] = "application/json";
       delete headers["Content-Length"]; delete headers["content-length"];
       delete headers["Host"]; delete headers["host"];
+      ["accept-encoding","priority","origin","referer","sec-fetch-site","sec-fetch-mode","sec-fetch-dest"].forEach(function(k){delete headers[k];});
       const doClaim = function () {
       $httpClient.post({ url: CLAIM_URL, headers: headers, body: "{}", timeout: 15000 }, function (error, response, data) {
         const status = response ? response.status : 0;
