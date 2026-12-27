@@ -9,7 +9,7 @@
 打开 App 自动捕获登录态 · 每天定时重放签到 · 结果通知 · BoxJs 可视化设置
 
 [![Platform](https://img.shields.io/badge/Loon-Plugin-purple?style=for-the-badge)](https://github.com/sngxpro3/autosign)
-[![Scripts](https://img.shields.io/badge/Scripts-2-orange?style=for-the-badge)](https://github.com/sngxpro3/autosign)
+[![Scripts](https://img.shields.io/badge/Scripts-6-orange?style=for-the-badge)](https://github.com/sngxpro3/autosign)
 [![Stars](https://img.shields.io/github/stars/sngxpro3/autosign?style=for-the-badge&color=f59e0b)](https://github.com/sngxpro3/autosign/stargazers)
 
 作者 **少年歌行 pro** · 开发者 **公众号少年歌行pro**
@@ -57,8 +57,14 @@
 
 | 脚本 | 功能 | 默认时间 | MITM | 子目录 |
 |---|---|---|---|---|
-| 🎮 游民星空自动签到 | 打开 App 自动捕获，每天定时重放签到 | 00:05 | 无需 | [gamersky](gamersky/) |
-| 🐟 Nbapi 每日签到 | 打开签到页自动捕获登录态，每天领 5–20 额度 | 00:06 | 需要 | [nbapi](nbapi/) |
+| 🎮 游民星空自动签到 | 打开 App 自动捕获，每天定时重放签到 | 00:10 | 无需 | [gamersky](gamersky/) |
+| 🐟 Nbapi 每日签到 | 打开签到页自动捕获登录态，每天领 5–20 额度 | 00:10 | 需要 | [nbapi](nbapi/) |
+| ☁️ 天翼云盘自动签到 | 打开签到页自动捕获，每天签到领空间 | 00:10 | 需要 | [cloud189](cloud189/) |
+| 🐿️ 夸克网盘签到+天天抽大奖 | 签到与抽大奖合并，先签到再抽奖 | 00:10 | 需要 | [quark](quark/) |
+| 📱 移动云盘自动签到 | 打开签到页自动捕获，每天自动签到 | 00:10 | 需要 | [caiyun](caiyun/) |
+| 🗂️ 阿里云盘自动签到 | 打开签到页领取一次捕获，每天签到领奖 | 00:10 | 需要 | [aliyun](aliyun/) |
+
+> 六个脚本统一每天 **00:10** 触发，脚本内含 0–30 秒随机延迟错峰；登录失效时会通知打开 App 刷新捕获，重新捕获后弹窗确认。
 
 ---
 
@@ -88,7 +94,7 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.lpx
 
 ### 🎮 游民星空自动签到
 
-打开游民星空 App 自动捕获签到请求，每天 **00:05** 定时重放；接口为 http 明文，**无需 MITM、不装证书**。详细教学见 [gamersky/README.md](gamersky/README.md)。
+打开游民星空 App 自动捕获签到请求，每天 **00:10** 定时重放；接口为 http 明文，**无需 MITM、不装证书**。详细教学见 [gamersky/README.md](gamersky/README.md)。
 
 [![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](https://sngxpro3.github.io/autosign/?p=gamersky)
 
@@ -106,7 +112,7 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.lpx
 
 ### 🐟 Nbapi 每日签到
 
-公益 API 站点 [nbapi.moyuhut.top](https://nbapi.moyuhut.top) 每日签到，每天 **00:06** 自动领取 5–20 额度；**需要开启 MitM**（插件已声明解密域名）。详细教学见 [nbapi/README.md](nbapi/README.md)。
+公益 API 站点 [nbapi.moyuhut.top](https://nbapi.moyuhut.top) 每日签到，每天 **00:10** 自动领取 5–20 额度；**需要开启 MitM**（插件已声明解密域名）。详细教学见 [nbapi/README.md](nbapi/README.md)。
 
 [![一键导入 Loon](https://img.shields.io/badge/一键导入-Loon-purple?style=for-the-badge)](https://sngxpro3.github.io/autosign/?p=nbapi)
 
@@ -122,11 +128,51 @@ loon://import?plugin=https%3A%2F%2Fraw.githubusercontent.com%2Fsngxpro3%2Fautosi
 https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.lpx
 ```
 
+### ☁️ 天翼云盘自动签到
+
+打开天翼云盘签到页自动捕获，每天 **00:10** 签到领空间；**需要开启 MitM**。详细教学见 [cloud189/README.md](cloud189/README.md)。
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189.lpx
+```
+
+### 🐿️ 夸克网盘签到+天天抽大奖
+
+签到与天天抽大奖合并为一个多功能脚本，每天 **00:10** 先签到再抽奖；**需要开启 MitM**，首次需手动签到、抽奖各一次完成捕获。详细教学见 [quark/README.md](quark/README.md)。
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark.lpx
+```
+
+### 📱 移动云盘自动签到
+
+打开移动云盘签到页自动捕获，每天 **00:10** 自动签到；**需要开启 MitM**。详细教学见 [caiyun/README.md](caiyun/README.md)。
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun.lpx
+```
+
+### 🗂️ 阿里云盘自动签到
+
+打开阿里云盘签到页领取一次完成捕获，每天 **00:10** 自动签到领奖；**需要开启 MitM**。详细教学见 [aliyun/README.md](aliyun/README.md)。
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun.lpx
+```
+
 ---
 
 ## 🚀 通用使用方式
 
-1. 安装并启用插件（总一键或单个），确保 Loon 的「JS 脚本」总开关开启；Nbapi 还需开启 MitM 总开关。
+1. 安装并启用插件（总一键或单个），确保 Loon 的「JS 脚本」总开关开启；除游民星空外其余脚本还需开启 MitM 总开关，新装插件后重启一次 Loon VPN 加载解密域名。
 2. 打开一次对应 App / 签到页并登录，看到「捕获成功」通知即完成配置。
 3. 之后每天自动签到并通知；签到时间可在插件详情参数里改，填 cron 表达式（如 `0 8 * * *` 为每天 08:00）。
 4. 登录失效或重放失败时，重新打开一次 App / 签到页即可刷新捕获。
@@ -156,8 +202,12 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json
 |---|---|
 | 🎮 游民星空 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky.boxjs.json` |
 | 🐟 Nbapi | `https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi.boxjs.json` |
+| ☁️ 天翼云盘 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189.boxjs.json` |
+| 🐿️ 夸克 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark.boxjs.json` |
+| 📱 移动云盘 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun.boxjs.json` |
+| 🗂️ 阿里云盘 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun.boxjs.json` |
 
-3. 保存后回到 BoxJs 首页，就能看到「游民星空签到」「Nbapi 每日签到」两个应用卡片。
+3. 保存后回到 BoxJs 首页，就能看到六个脚本的应用卡片。
 
 ### 3. 常用设置
 
@@ -180,6 +230,7 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json
 
 ## 📝 更新日志
 
+- **2026-12-27**：新增天翼云盘、夸克签到+天天抽大奖、移动云盘、阿里云盘四个脚本，六脚本统一每天 00:10 加随机延迟错峰，总一键插件、BoxJs 总订阅与本索引同步补齐。
 - **2026-12-26**：README 参照 Getipa 美化格式重写：频道介绍、分脚本单独安装与一键拉起 Loon、BoxJs 设置教程。
 - **2026-12-25**：建总仓库 autosign，游民星空自动签到迁入 `gamersky/` 子目录，Nbapi 每日签到迁入 `nbapi/` 子目录；根目录提供总一键插件与 BoxJs 总订阅。
 
