@@ -1,5 +1,5 @@
 #!name=阿里云盘自动签到
-#!desc=打开签到页领取一次自动捕获请求，每天 00:10 自动签到领奖；需开启 MitM｜频道 @sngxpost
+#!desc=装上即用：打开阿里云盘 App 自动捕获保活凭证，之后每天 00:10 自动续期签到领奖｜频道 @sngxpost
 #!author=少年歌行 pro
 #!tag=签到
 #!homepage=https://github.com/sngxpro3/autosign/tree/main/aliyun
