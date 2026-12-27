@@ -129,8 +129,9 @@ function signIn() {
       if (err) { notifyMsgs.push("签到请求失败：" + err); return resolve(); }
       const status = resp ? resp.status : 0;
       $.setdata(JSON.stringify({ time: new Date().toISOString(), status, body: data }), RESULT_KEY);
-      const result = (String(data).match(/<result>(-?\d+)<\/result>/) || [])[1];
-      const tip = (String(data).match(/<resultTip>([^<]*)<\/resultTip>/) || [])[1] || "";
+      let result = (String(data).match(/<result>(-?\d+)<\/result>/) || [])[1];
+      let tip = (String(data).match(/<resultTip>([^<]*)<\/resultTip>/) || [])[1] || "";
+      try { const o = JSON.parse(data); if (o && typeof o.isSign !== "undefined") { result = o.isSign ? "-1" : "1"; if (o.netdiskBonus) tip = "奖励 " + o.netdiskBonus + " MB"; } } catch (e) {}
       if (status === 200 && result === "1") notifyMsgs.push("签到成功" + (tip ? "，" + tip : ""));
       else if (status === 200 && result === "-1") notifyMsgs.push("今日已签到" + (tip ? "（" + tip + "）" : ""));
       else {
