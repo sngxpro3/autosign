@@ -56,6 +56,45 @@ const notifyMsgs = [];
   if (notifyMsgs.length && notifyEnabled()) $.msg($.name, "", notifyMsgs.join("\n"));
 })().catch((e) => $.logErr(e)).finally(() => $.done());
 
+function httpReq(method, url, headers, body) {
+  return new Promise((resolve) => {
+    const opt = { url, headers: headers || {} };
+    if (body) opt.body = body;
+    $httpClient[method.toLowerCase()](opt, (err, resp, data) => resolve({ err, status: resp ? resp.status : 0, data: String(data || "") }));
+  });
+}
+async function authorize() {
+  // 首次授权：申请登录链接，弹通知点开跳 App 确认，轮询自动保存 refreshToken
+  const ret = "https://m.cloud.189.cn/zhuanti/2020/loginErrorPc/index.html";
+  const page = await httpReq("GET", "https://cloud.189.cn/api/portal/unifyLoginForPC.action?appId=8025431004&clientType=TELEPC&returnURL=" + encodeURIComponent(ret) + "&timeStamp=" + Date.now());
+  const pick = (re) => (page.data.match(re) || [])[1] || "";
+  const lt = pick(/lt = "(.+?)"/), paramId = pick(/paramId = "(.+?)"/), reqId = pick(/reqId = "(.+?)"/);
+  const gu = await httpReq("POST", "https://open.e.189.cn/api/logbox/oauth2/getUUID.do", { Referer: "https://open.e.189.cn", "Content-Type": "application/x-www-form-urlencoded" }, "appId=8025431004");
+  let o = {}; try { o = JSON.parse(gu.data); } catch (e) {}
+  if (!o.uuid) { notifyMsgs.push("申请授权链接失败，请稍后手动运行脚本重试"); return false; }
+  if (typeof $notification !== "undefined") $notification.post($.name, "首次授权：点开确认登录", "点开本通知，在天翼云盘 App 内确认登录，脚本会自动保存凭证并签到", { openUrl: o.uuid });
+  else $.msg($.name, "首次授权", "请打开链接确认登录：" + o.uuid);
+  const deadline = Date.now() + 110000;
+  while (Date.now() < deadline) {
+    const now = new Date();
+    const pad = (n, l) => String(n).padStart(l || 2, "0");
+    const ds = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "." + pad(now.getMilliseconds(), 3);
+    const body = "appId=8025431004&clientType=TELEPC&returnUrl=" + encodeURIComponent(ret) + "&paramId=" + encodeURIComponent(paramId) + "&uuid=" + encodeURIComponent(o.uuid) + "&encryuuid=" + encodeURIComponent(o.encryuuid || "") + "&date=" + encodeURIComponent(ds) + "&timeStamp=" + Date.now();
+    const pr = await httpReq("POST", "https://open.e.189.cn/api/logbox/oauth2/qrcodeLoginState.do", { Referer: "https://open.e.189.cn", Reqid: reqId, lt, "Content-Type": "application/x-www-form-urlencoded" }, body);
+    let po = {}; try { po = JSON.parse(pr.data); } catch (e) {}
+    if (po.status === 0 && po.redirectUrl) {
+      const sr = await httpReq("GET", "https://api.cloud.189.cn/getSessionForPC.action?appId=8025431004&clientType=TELEPC&version=6.2&channelId=web_cloud.189.cn&redirectURL=" + encodeURIComponent(po.redirectUrl));
+      const m = sr.data.match(/<refreshToken>([^<]+)<\/refreshToken>/);
+      if (m) { $.setdata(m[1], REFRESH_KEY); notifyMsgs.push("授权成功，凭证已保存"); return true; }
+      notifyMsgs.push("授权确认了但没拿到凭证，请手动运行脚本重试"); return false;
+    }
+    if (po.status === -110) break;
+    await new Promise(r => setTimeout(r, 2500));
+  }
+  notifyMsgs.push("授权超时未确认，下次运行会再次弹授权通知");
+  return false;
+}
+
 function notifyEnabled() {
   const v = $.getdata(NOTIFY_KEY);
   return v !== "false" && v !== false;
@@ -120,7 +159,7 @@ async function refreshSession(req) {
 function signIn() {
   return new Promise((resolve) => {
     const raw = $.getdata(REQ_KEY);
-    if (!$.getdata(REFRESH_KEY)) { notifyMsgs.push("尚未首次授权：请用扫码登录工具（如 fadetube/cloud189-checkin 的 login 命令）扫码获取 refreshToken，填入 BoxJs 的 cloud189_refresh_token 字段；之后每天自动续期签到"); return resolve(); }
+    if (!$.getdata(REFRESH_KEY)) { authorize().then((ok) => { if (ok) signIn().then(resolve); else resolve(); }); return; }
     if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次天翼云盘签到页"); return resolve(); }
     let req;
     try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重新打开签到页刷新"); return resolve(); }
