@@ -95,6 +95,17 @@ async function authorize() {
   return false;
 }
 
+function monthAdd(key, amount) {
+  try {
+    const mk = new Date().toISOString().slice(0, 7);
+    const rec = JSON.parse($.getdata(key) || "{}");
+    let total = rec.month === mk ? (rec.total || 0) : 0;
+    let days = rec.month === mk ? (rec.days || 0) : 0;
+    if (amount) { total += amount; days += 1; $.setdata(JSON.stringify({ month: mk, total, days }), key); }
+    return { total, days };
+  } catch (e) { return { total: 0, days: 0 }; }
+}
+
 function notifyEnabled() {
   const v = $.getdata(NOTIFY_KEY);
   return v !== "false" && v !== false;
@@ -172,8 +183,11 @@ function signIn() {
       let result = (String(data).match(/<result>(-?\d+)<\/result>/) || [])[1];
       let tip = (String(data).match(/<resultTip>([^<]*)<\/resultTip>/) || [])[1] || "";
       try { const o = JSON.parse(data); if (o && typeof o.isSign !== "undefined") { result = o.isSign ? "-1" : "1"; if (o.netdiskBonus) tip = "奖励 " + o.netdiskBonus + " MB"; } } catch (e) {}
-      if (status === 200 && result === "1") notifyMsgs.push("签到成功" + (tip ? "，" + tip : ""));
-      else if (status === 200 && result === "-1") notifyMsgs.push("今日已签到" + (tip ? "（" + tip + "）" : ""));
+      const bonusMB = parseInt((tip.match(/(\d+)/) || [])[1], 10) || 0;
+      const m = monthAdd("cloud189_month_bonus", result === "1" ? bonusMB : 0);
+      const monthText = m.total ? "\n本月累计获得 " + m.total + " MB 空间（已签 " + m.days + " 天）" : "";
+      if (status === 200 && result === "1") notifyMsgs.push("签到成功" + (tip ? "，获得 " + tip : "") + monthText);
+      else if (status === 200 && result === "-1") notifyMsgs.push("今日已签到" + (tip ? "（奖励 " + tip + "）" : "") + monthText);
       else {
         $.setdata("1", EXPIRED_KEY);
         notifyMsgs.push("登录态可能已失效，HTTP " + status + (tip ? "，" + tip : "") + "；请打开一次天翼云盘签到页刷新，刷新成功会再通知");
