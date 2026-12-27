@@ -41,6 +41,17 @@ const notifyMsgs = [];
 function notifyEnabled() { const v = $.getdata(NOTIFY_KEY); return v !== "false" && v !== false; }
 
 function getRequest() {
+  if ($request.url.indexOf("/v2/account/token") >= 0) {
+    try {
+      const o = JSON.parse(String($request.body || "{}"));
+      if (o.refresh_token) {
+        const old = $.getdata(REFRESH_KEY);
+        $.setdata(o.refresh_token, REFRESH_KEY);
+        if (!old) $.msg($.name, "保活捕获成功", "已保存 refresh_token，之后自动续期签到");
+      }
+    } catch (e) {}
+    $.done({}); return;
+  }
   const headers = {};
   for (const k of Object.keys($request.headers || {})) {
     if (/^(host|content-length|connection|accept-encoding)$/i.test(k)) continue;
