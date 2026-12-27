@@ -49,6 +49,8 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
     else {
       const headers = Object.assign({}, saved.headers);
       headers["Content-Type"] = "application/json";
+      delete headers["Content-Length"]; delete headers["content-length"];
+      delete headers["Host"]; delete headers["host"];
       const doClaim = function () {
       $httpClient.post({ url: CLAIM_URL, headers: headers, body: "{}", timeout: 15000 }, function (error, response, data) {
         const status = response ? response.status : 0;
