@@ -27,9 +27,11 @@ const REWARD_KEY = "aliyun_signin_reward_req";
 const NOTIFY_KEY = "aliyun_notify";
 const RESULT_KEY = "aliyun_last_result";
 const EXPIRED_KEY = "aliyun_token_expired";
+const REFRESH_KEY = "aliyun_refresh_token";
 const notifyMsgs = [];
 
 !(async () => {
+  if (typeof $response !== "undefined" && $response && $request && $request.url.indexOf("/v2/account/token") >= 0) { getRefresh(); return; }
   if (typeof $request !== "undefined" && $request && $request.url) { getRequest(); return; }
   await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
   await signIn();
@@ -57,6 +59,35 @@ function getRequest() {
   $.done({});
 }
 
+function getRefresh() {
+  try {
+    const o = JSON.parse(String($response.body || "{}"));
+    if (o.refresh_token) {
+      const old = $.getdata(REFRESH_KEY);
+      $.setdata(o.refresh_token, REFRESH_KEY);
+      if (!old) $.msg($.name, "保活捕获成功", "已保存 refresh_token，之后自动续期签到");
+      else if ($.getdata(EXPIRED_KEY) === "1") { $.setdata("", EXPIRED_KEY); $.msg($.name, "登录态已刷新", "下次自动签到恢复正常"); }
+    }
+  } catch (e) {}
+  $.done({});
+}
+
+async function refreshAccess(listReq, rewardReq) {
+  const rt = $.getdata(REFRESH_KEY);
+  if (!rt) return false;
+  const r = await post({ url: "https://auth.aliyundrive.com/v2/account/token", headers: { "Content-Type": "application/json" } },
+    JSON.stringify({ grant_type: "refresh_token", refresh_token: rt }));
+  let o = null; try { o = JSON.parse(r.data); } catch (e) {}
+  if (!o || !o.access_token) return false;
+  if (o.refresh_token) $.setdata(o.refresh_token, REFRESH_KEY);
+  for (const req of [listReq, rewardReq]) {
+    req.headers = req.headers || {};
+    req.headers["Authorization"] = "Bearer " + o.access_token;
+    delete req.headers["authorization"];
+  }
+  return true;
+}
+
 function post(req, body) {
   return new Promise((resolve) => {
     $.http.post({ url: req.url, headers: req.headers, body: body !== undefined ? body : req.body }, (err, resp, data) =>
@@ -70,6 +101,7 @@ async function signIn() {
   let listReq, rewardReq;
   try { listReq = JSON.parse(listRaw); rewardReq = JSON.parse(rewardRaw); }
   catch (e) { notifyMsgs.push("捕获数据损坏，请重开签到页刷新"); return; }
+  await refreshAccess(listReq, rewardReq);
   const lr = await post(listReq, "{}");
   if (lr.err) { notifyMsgs.push("签到列表请求失败：" + lr.err); return; }
   let lo = null; try { lo = JSON.parse(lr.data); } catch (e) {}
