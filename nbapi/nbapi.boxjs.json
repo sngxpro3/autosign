@@ -3,7 +3,11 @@
     {
       "author": "@少年歌行 pro",
       "id": "sngxlite.nbapi",
-      "keys": ["moyuhut_checkin_req", "moyuhut_notify", "moyuhut_last_result"],
+      "keys": [
+        "moyuhut_checkin_req",
+        "moyuhut_notify",
+        "moyuhut_last_result"
+      ],
       "name": "Nbapi 每日签到",
       "settings": [
         {
@@ -27,7 +31,8 @@
           "type": "textarea",
           "val": ""
         }
-      ]
+      ],
+      "icon": "https://nbapi.moyuhut.top/site-logo.png"
     }
   ],
   "author": "@少年歌行 pro",
