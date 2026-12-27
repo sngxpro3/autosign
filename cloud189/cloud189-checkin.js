@@ -113,7 +113,7 @@ async function refreshSession(req) {
   const sr = await httpGet("https://api.cloud.189.cn/getSessionForPC.action?appId=8025431004&clientType=TELEPC&version=6.2&channelId=web_cloud.189.cn&accessToken=" + encodeURIComponent(access));
   const sm = sr.data.match(/<sessionKey>([^<]+)<\/sessionKey>/) || sr.data.match(/"sessionKey"\s*:\s*"([^"]+)"/);
   if (!sm) return false;
-  req.url = "https://api.cloud.189.cn/mkt/userSign.action?clientType=TELEANDROID&version=9.0.6&model=KB2000&sessionKey=" + encodeURIComponent(sm[1]);
+  req.url = "https://cloud.189.cn/api/portal/mkt/userSign.action?clientType=TELEANDROID&version=9.0.6&model=KB2000&sessionKey=" + encodeURIComponent(sm[1]);
   return true;
 }
 
