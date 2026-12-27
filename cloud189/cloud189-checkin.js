@@ -42,9 +42,11 @@ const REQ_KEY = "cloud189_checkin_req";
 const NOTIFY_KEY = "cloud189_notify";
 const RESULT_KEY = "cloud189_last_result";
 const EXPIRED_KEY = "cloud189_token_expired";
+const REFRESH_KEY = "cloud189_refresh_token";
 const notifyMsgs = [];
 
 !(async () => {
+  if (typeof $response !== "undefined" && $response && $request && /refreshToken|oauth2/.test($request.url)) { getRefresh(); return; }
   if (typeof $request !== "undefined" && $request && $request.url) {
     getRequest();
     return;
@@ -76,6 +78,45 @@ function getRequest() {
   $.done({});
 }
 
+function saveRefresh(rt) {
+  if (!rt) return;
+  const old = $.getdata(REFRESH_KEY);
+  $.setdata(rt, REFRESH_KEY);
+  if (!old) $.msg($.name, "保活捕获成功", "已保存 refreshToken，之后自动续期签到");
+  else if ($.getdata(EXPIRED_KEY) === "1") { $.setdata("", EXPIRED_KEY); $.msg($.name, "登录态已刷新", "下次自动签到恢复正常"); }
+}
+function getRefresh() {
+  try {
+    const body = String($response.body || "");
+    const m = body.match(/"refreshToken"\s*:\s*"([^"]+)"/) || body.match(/<refreshToken>([^<]+)<\/refreshToken>/);
+    if (m) saveRefresh(m[1]);
+    const q = String($request.url || "").match(/refreshToken=([^&]+)/);
+    if (q) saveRefresh(decodeURIComponent(q[1]));
+  } catch (e) {}
+  $.done({});
+}
+function httpGet(url, headers) {
+  return new Promise((resolve) => $.http.get({ url, headers: headers || {} },
+    (err, resp, data) => resolve({ err, status: resp ? resp.status : 0, data: String(data || "") })));
+}
+async function refreshSession(req) {
+  const rt = $.getdata(REFRESH_KEY);
+  if (!rt) return false;
+  let access = "";
+  for (let i = 0; i < 5 && !access; i++) {
+    const r = await httpGet("https://open.e.189.cn/api/oauth2/refreshToken.do?clientId=8025431004&grantType=refresh_token&format=json&refreshToken=" + encodeURIComponent(rt));
+    let o = null; try { o = JSON.parse(r.data); } catch (e) {}
+    if (o && o.accessToken) { access = o.accessToken; if (o.refreshToken) $.setdata(o.refreshToken, REFRESH_KEY); }
+    else await new Promise((res) => setTimeout(res, 2000));
+  }
+  if (!access) return false;
+  const sr = await httpGet("https://api.cloud.189.cn/getSessionForPC.action?appId=8025431004&clientType=TELEPC&version=6.2&channelId=web_cloud.189.cn&accessToken=" + encodeURIComponent(access));
+  const sm = sr.data.match(/<sessionKey>([^<]+)<\/sessionKey>/) || sr.data.match(/"sessionKey"\s*:\s*"([^"]+)"/);
+  if (!sm) return false;
+  req.url = "https://api.cloud.189.cn/mkt/userSign.action?clientType=TELEANDROID&version=9.0.6&model=KB2000&sessionKey=" + encodeURIComponent(sm[1]);
+  return true;
+}
+
 function signIn() {
   return new Promise((resolve) => {
     const raw = $.getdata(REQ_KEY);
@@ -83,6 +124,7 @@ function signIn() {
     let req;
     try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重新打开签到页刷新"); return resolve(); }
     const stale = Date.now() - (req.time || 0) > 36 * 3600 * 1000;
+    refreshSession(req).catch(() => false).then(() => {
     $.http.get({ url: req.url, headers: req.headers }, (err, resp, data) => {
       if (err) { notifyMsgs.push("签到请求失败：" + err); return resolve(); }
       const status = resp ? resp.status : 0;
@@ -97,6 +139,7 @@ function signIn() {
       }
       if (stale) notifyMsgs.push("捕获已超过 36 小时，若失败请重开签到页刷新");
       resolve();
+    });
     });
   });
 }
