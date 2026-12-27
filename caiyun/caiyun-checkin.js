@@ -45,7 +45,7 @@ function getRequest() {
     if (/^(host|content-length|connection|accept-encoding)$/i.test(k)) continue;
     headers[k] = $request.headers[k];
   }
-  const auth = headers["Authorization"] || headers["authorization"];
+  const auth = headers["jwttoken"] || headers["Authorization"] || headers["authorization"];
   if (auth && auth.length > 40) {
     const oldAuth = $.getdata(AUTH_KEY);
     $.setdata(auth, AUTH_KEY);
@@ -75,7 +75,7 @@ async function signIn() {
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次移动云盘签到页"); return; }
   let req; try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重开签到页刷新"); return; }
   const auth = $.getdata(AUTH_KEY);
-  if (auth) { req.headers = req.headers || {}; req.headers["Authorization"] = auth; delete req.headers["authorization"]; }
+  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; }
   const codeRaw = $.getdata(CODE_KEY);
   if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
   const r = await get(req);
