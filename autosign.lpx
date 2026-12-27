@@ -23,6 +23,7 @@ http-request ^http://router\d+\.gamersky\.com/@/userData/checkIn/v2/ script-path
 cron ${gamersky_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/gamersky/gamersky-checkin.js") with tag="游民星空签到", timeout=60
 http-request ^https://nbapi\.moyuhut\.top/api/v1/user/daily-checkin script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi-checkin.js, timeout=10, tag=Nbapi 获取登录态
 cron ${nbapi_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/nbapi/nbapi-checkin.js") with tag="Nbapi 每日签到", timeout=60
+http-response ^https://open\.e\.189\.cn/ script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js?v=6, requires-body=true, timeout=10, tag=天翼云盘保活捕获
 http-request ^https://api\.cloud\.189\.cn/mkt/userSign\.action script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js?v=6, timeout=10, tag=天翼云盘获取签到请求
 cron ${cloud189_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/cloud189/cloud189-checkin.js?v=6") with tag="天翼云盘签到", timeout=60
 http-request ^https://drive-member\.quark\.cn/1/clouddrive/capacity/growth/sign script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js, requires-body=true, timeout=10, tag=夸克签到获取请求
@@ -30,8 +31,10 @@ http-response ^https://coral2\.quark\.cn/ script-path=https://raw.githubusercont
 cron ${quark_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark-lottery.js") with tag="夸克天天抽大奖", timeout=60
 http-request ^https://m\.mcloud\.139\.com/ycloud/signin/page/(startSignIn|getCode) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun-checkin.js, timeout=10, tag=移动云盘获取签到请求
 cron ${caiyun_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun-checkin.js") with tag="移动云盘签到", timeout=60
+http-request ^https://auth\.(aliyundrive|alipan)\.com/v2/account/token script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js?v=4, requires-body=true, timeout=10, tag=阿里云盘保活请求捕获
+http-response ^https://auth\.(aliyundrive|alipan)\.com/v2/account/token script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js?v=4, requires-body=true, timeout=10, tag=阿里云盘保活捕获
 http-request ^https://member\.(aliyundrive|alipan)\.com/v[12]/activity/sign_in_(list|reward) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js?v=4, requires-body=true, timeout=10, tag=阿里云盘获取签到请求
 cron ${aliyun_time} then script("https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun-checkin.js?v=4") with tag="阿里云盘签到", timeout=60
 
 [MitM]
-hostname=api.cloud.189.cn, coral2.quark.cn, drive-member.quark.cn, m.mcloud.139.com, member.alipan.com, member.aliyundrive.com, nbapi.moyuhut.top
+hostname=api.cloud.189.cn, auth.aliyundrive.com, auth.alipan.com, open.e.189.cn, coral2.quark.cn, drive-member.quark.cn, m.mcloud.139.com, member.alipan.com, member.aliyundrive.com, nbapi.moyuhut.top
