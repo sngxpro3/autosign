@@ -28,6 +28,7 @@ const NOTIFY_KEY = "caiyun_notify";
 const RESULT_KEY = "caiyun_last_result";
 const EXPIRED_KEY = "caiyun_token_expired";
 const AUTH_KEY = "caiyun_authorization";
+const BASIC_KEY = "caiyun_basic_auth";
 const notifyMsgs = [];
 
 !(async () => {
@@ -45,7 +46,15 @@ function getRequest() {
     if (/^(host|content-length|connection|accept-encoding)$/i.test(k)) continue;
     headers[k] = $request.headers[k];
   }
-  const auth = headers["jwttoken"] || headers["Authorization"] || headers["authorization"];
+  const basic = headers["Authorization"] || headers["authorization"];
+  if (basic && /^Basic\s/i.test(basic)) {
+    const oldBasic = $.getdata(BASIC_KEY);
+    $.setdata(basic, BASIC_KEY);
+    if (!oldBasic) $.msg($.name, "保活捕获成功", "已保存长期 authorization，之后自动续期签到");
+    else if ($.getdata(EXPIRED_KEY) === "1") { $.setdata("", EXPIRED_KEY); $.msg($.name, "登录态已刷新", "失效的登录态已更新，下次自动签到恢复正常"); }
+  }
+  if ($request.url.indexOf("m.mcloud.139.com") < 0) { $.done({}); return; }
+  const auth = headers["jwttoken"];
   if (auth && auth.length > 40) {
     const oldAuth = $.getdata(AUTH_KEY);
     $.setdata(auth, AUTH_KEY);
@@ -61,6 +70,58 @@ function getRequest() {
     $.msg($.name, "登录态已刷新", "失效的登录态已更新，下次自动签到恢复正常");
   }
   $.done({});
+}
+
+function md5hex(str) {
+  // 标准 MD5 实现（公开算法）
+  function rl(n,c){return (n<<c)|(n>>>(32-c));}
+  function add(x,y){const l=(x&0xffff)+(y&0xffff);const m=(x>>16)+(y>>16)+(l>>16);return (m<<16)|(l&0xffff);}
+  const K=[];for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296);
+  const S=[7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,5,9,14,20,5,9,14,20,5,9,14,20,5,9,14,20,4,11,16,23,4,11,16,23,4,11,16,23,4,11,16,23,6,10,15,21,6,10,15,21,6,10,15,21,6,10,15,21];
+  const bytes=[];for(let i=0;i<str.length;i++)bytes.push(str.charCodeAt(i)&0xff);
+  const bitLen=bytes.length*8;bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+  for(let i=0;i<8;i++)bytes.push(Math.floor(bitLen/Math.pow(2,8*i))&0xff);
+  let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;
+  for(let off=0;off<bytes.length;off+=64){
+    const M=[];for(let i=0;i<16;i++)M[i]=bytes[off+i*4]|(bytes[off+i*4+1]<<8)|(bytes[off+i*4+2]<<16)|(bytes[off+i*4+3]<<24);
+    let A=a0,B=b0,C=c0,D=d0;
+    for(let i=0;i<64;i++){
+      let F,g;
+      if(i<16){F=(B&C)|(~B&D);g=i;}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16;}
+      else if(i<48){F=B^C^D;g=(3*i+5)%16;}else{F=C^(B|~D);g=(7*i)%16;}
+      F=add(add(add(F,A),K[i]),M[g]);A=D;D=C;C=B;B=add(B,rl(F,S[i]));
+    }
+    a0=add(a0,A);b0=add(b0,B);c0=add(c0,C);d0=add(d0,D);
+  }
+  return [a0,b0,c0,d0].map(n=>{let h="";for(let i=0;i<4;i++)h+=("0"+((n>>(8*i))&0xff).toString(16)).slice(-2);return h;}).join("");
+}
+function uuid(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);});}
+function httpReq(method,url,headers,body){
+  return new Promise(resolve=>{
+    const opt={url,headers,body};
+    const cb=(err,resp,data)=>resolve({err,status:resp?resp.status:0,data:String(data||"")});
+    if(method==="POST")$.http.post(opt,cb);else $.http.get(opt,cb);
+  });
+}
+async function freshJwt(){
+  const basic=$.getdata(BASIC_KEY); if(!basic)return "";
+  let dec="";try{dec=atob(basic.replace(/^Basic\s+/i,""));}catch(e){return "";}
+  const parts=dec.split(":"); if(parts.length<3)return "";
+  const account=parts[1];
+  const qr=await httpReq("POST","https://user-njs.yun.139.com/user/querySpecTokenV2",
+    {"Authorization":basic,"Content-Type":"application/json","User-Agent":"MCloudApp/10.3.0","Referer":"https://yun.139.com/w/","Accept":"application/json"},
+    JSON.stringify({account,toSourceId:"001005"}));
+  let qo=null;try{qo=JSON.parse(qr.data);}catch(e){}
+  const sso=qo&&qo.data?qo.data.token:""; if(!sso)return "";
+  const SALT="sekaMdYYLIZfbCfm";
+  const rid=uuid(),nonce=uuid(),ts=String(Date.now());
+  const sig=md5hex(SALT+rid+ts+nonce+SALT);
+  const ref="https://m.mcloud.139.com/portal/mobilecloud/index.html?path=newsignin&sourceid=1097&enableShare=1&token="+sso;
+  const tr=await httpReq("POST","https://m.mcloud.139.com/ycloud/auth-service/auth/tyrzLogin",
+    {"Content-Type":"application/json;charset=UTF-8","x-request-id":rid,"x-timestamp":ts,"x-nonce":nonce,"x-signature":sig,"showLoading":"true","Origin":"https://m.mcloud.139.com","Referer":ref,"X-Requested-With":"com.chinamobile.mcloud","activityid":"sign_in_3","appversion":"13.2.5.0","Accept":"*/*"},
+    JSON.stringify({token:sso,openAccount:0,marketName:"sign_in_3",sourceId:"1097"}));
+  let to=null;try{to=JSON.parse(tr.data);}catch(e){}
+  return to&&to.code===0&&to.result?to.result.token||"":"";
 }
 
 function get(req) {
@@ -85,8 +146,10 @@ async function signIn() {
   const raw = $.getdata(REQ_KEY);
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请先打开一次移动云盘签到页"); return; }
   let req; try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("捕获数据损坏，请重开签到页刷新"); return; }
-  const auth = $.getdata(AUTH_KEY);
-  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; }
+  let auth = $.getdata(AUTH_KEY);
+  const fresh = await freshJwt().catch(() => "");
+  if (fresh) { auth = fresh; $.setdata(fresh, AUTH_KEY); }
+  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; }
   const codeRaw = $.getdata(CODE_KEY);
   if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
   const r = await get(req);
