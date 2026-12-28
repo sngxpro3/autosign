@@ -86,7 +86,7 @@ function getRefresh() {
 async function refreshAccess(listReq, rewardReq) {
   const rt = $.getdata(REFRESH_KEY);
   if (!rt) return false;
-  const r = await post({ url: "https://auth.aliyundrive.com/v2/account/token", headers: { "Content-Type": "application/json" } },
+  const r = await post({ url: "https://auth.alipan.com/v2/account/token", headers: { "Content-Type": "application/json" } },
     JSON.stringify({ grant_type: "refresh_token", refresh_token: rt }));
   let o = null; try { o = JSON.parse(r.data); } catch (e) {}
   if (!o || !o.access_token) return false;
