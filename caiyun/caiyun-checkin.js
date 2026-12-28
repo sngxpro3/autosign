@@ -149,7 +149,7 @@ async function signIn() {
   let auth = $.getdata(AUTH_KEY);
   const fresh = await freshJwt().catch(() => "");
   if (fresh) { auth = fresh; $.setdata(fresh, AUTH_KEY); }
-  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; }
+  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; delete req.headers["cookie"]; delete req.headers["Cookie"]; }
   const codeRaw = $.getdata(CODE_KEY);
   if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
   const r = await get(req);
