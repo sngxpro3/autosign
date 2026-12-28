@@ -152,12 +152,20 @@
       "name": "移动云盘签到",
       "author": "@少年歌行 pro",
       "keys": [
+        "caiyun_basic_auth",
         "caiyun_authorization",
         "caiyun_checkin_req",
         "caiyun_notify",
         "caiyun_last_result"
       ],
       "settings": [
+        {
+          "id": "caiyun_basic_auth",
+          "name": "authorization（保活凭证）",
+          "type": "textarea",
+          "val": "",
+          "desc": "打开移动云盘 App 自动捕获写入，无需手填；含登录态，不要外传"
+        },
         {
           "id": "caiyun_authorization",
           "name": "jwttoken（保活凭证）",
