@@ -119,7 +119,17 @@ async function signIn() {
     try { data = JSON.parse(resp.body); } catch (e) {}
     if (status === 401 || status === 403 || (data && data.code !== 0)) $.setdata("1", EXPIRED_KEY);
     if (data && data.code === 0) {
-      const mk = new Date().toISOString().slice(0, 7); let rec = {}; try { rec = JSON.parse($.getdata("gamersky_month_days") || "{}"); } catch (e) {} let days = rec.month === mk ? (rec.days || 0) : 0; if (data.todayFirstCheckIn) { days += 1; $.setdata(JSON.stringify({ month: mk, days }), "gamersky_month_days"); } notifyMsgs.push((data.todayFirstCheckIn ? "签到成功（今日首次）" : "今日已签到") + (days ? "\n本月已签 " + days + " 天" : ""));
+      const now = new Date(); const mk = now.toISOString().slice(0, 7); const today = now.toISOString().slice(0, 10);
+      let rec = {}; try { rec = JSON.parse($.getdata("gamersky_month_days") || "{}"); } catch (e) {}
+      let days = rec.month === mk ? (rec.days || 0) : 0;
+      let streak = rec.streak || 0; let total = rec.total || 0;
+      if (rec.lastDate !== today) {
+        const y = new Date(now.getTime() - 86400000).toISOString().slice(0, 10);
+        streak = rec.lastDate === y ? streak + 1 : 1;
+        days += 1; total += 1;
+        $.setdata(JSON.stringify({ month: mk, days, streak, total, lastDate: today }), "gamersky_month_days");
+      }
+      notifyMsgs.push((data.todayFirstCheckIn ? "签到成功（今日首次）" : "今日已签到") + "\n本月已签 " + days + " 天，连续签到 " + streak + " 天，累计签到 " + total + " 天");
     } else if (status === 415) {
       notifyMsgs.push("签到失败：HTTP 415，服务端仍拒绝该请求格式，请打开 App 刷新捕获后重试");
     } else if (data && (data.message || data.error)) {
@@ -127,7 +137,7 @@ async function signIn() {
     } else {
       notifyMsgs.push("签到结果未知：HTTP " + status + " " + String(resp.body || "").slice(0, 120));
     }
-    if (saved.time && Date.now() - saved.time > 36 * 3600 * 1000) {
+    if (!(data && data.code === 0) && saved.time && Date.now() - saved.time > 36 * 3600 * 1000) {
       notifyMsgs.push("提示：捕获已超过 36 小时，若持续失败请打开 App 刷新");
     }
   } catch (e) {
