@@ -177,7 +177,11 @@ function Env(name) {
     log: (...a) => console.log(a.join(" ")),
     logErr: (e) => console.log("ERROR: " + (e && e.stack ? e.stack : e)),
     done(val) { $done(val || {}); },
-    http: { get: (opt, cb) => {
+    http: { post: (opt, cb) => {
+      if (isQX) $task.fetch({ url: opt.url, method: "POST", headers: opt.headers, body: opt.body }).then(
+        (r) => cb(null, { status: r.statusCode }, r.body), (e) => cb(String(e && e.error ? e.error : e)));
+      else $httpClient.post(opt, (err, resp, data) => cb(err, resp ? { status: resp.status } : null, data));
+    }, get: (opt, cb) => {
       if (isQX) $task.fetch({ url: opt.url, method: "GET", headers: opt.headers }).then(
         (r) => cb(null, { status: r.statusCode }, r.body), (e) => cb(String(e && e.error ? e.error : e)));
       else $httpClient.get(opt, (err, resp, data) => cb(err, resp ? { status: resp.status } : null, data));
