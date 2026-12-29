@@ -25,6 +25,12 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
     }
   } catch (e) {}
   $done({});
+} else if (typeof $request !== "undefined" && $request && /auth\/refresh/.test($request.url)) {
+  try {
+    const o = JSON.parse(String($request.body || "{}"));
+    if (o.refresh_token) $persistentStore.write(o.refresh_token, REFRESH_KEY);
+  } catch (e) {}
+  $done({});
 } else if (typeof $request !== "undefined" && $request && $request.url) {
   try {
     const headers = Object.assign({}, $request.headers || {});
