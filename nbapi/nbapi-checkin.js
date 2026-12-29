@@ -88,7 +88,7 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
             const o = JSON.parse(d2 || "{}");
             const at = o.access_token || (o.data && o.data.access_token);
             const nrt = o.refresh_token || (o.data && o.data.refresh_token);
-            if (at) headers["Authorization"] = "Bearer " + at;
+            if (at) { delete headers["authorization"]; headers["Authorization"] = "Bearer " + at; }
             if (nrt) $persistentStore.write(nrt, REFRESH_KEY);
           } catch (e) {}
           doClaim();
