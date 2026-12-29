@@ -11,7 +11,10 @@ const TITLE = "Nbapi 每日签到";
 const CLAIM_URL = "https://nbapi.moyuhut.top/api/v1/user/daily-checkin/claim";
 function notify(sub, body) {
   const on = $persistentStore.read("moyuhut_notify");
-  if (on !== "false" && typeof $notification !== "undefined") $notification.post(TITLE, sub, body || "");
+  if (on !== "false" && typeof $notification !== "undefined") {
+    if (/失效|未捕获|损坏/.test(sub)) $notification.post(TITLE, sub, (body || "") + "（点通知打开签到页）", { openUrl: "https://nbapi.moyuhut.top/checkin" });
+    else $notification.post(TITLE, sub, body || "");
+  }
   console.log(TITLE + " " + sub + " " + (body || ""));
 }
 if (typeof $response !== "undefined" && $response && $request && /auth|login|token/.test($request.url)) {
