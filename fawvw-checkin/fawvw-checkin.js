@@ -37,6 +37,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
             const today = (d.checkInDataList || []).filter(function(x){return x.today;})[0] || {};
             notify(d.firstCheckIn ? "签到成功" : "今日已签到", "连签 " + (d.continueCheckInDays || "-") + " 天，今日积分 " + (today.score != null ? today.score : "-"));
           } else if (/登录|token|失效|过期/i.test(JSON.stringify(j))) { $persistentStore.write("1", EXPIRED_KEY); notify("登录态已失效", "请打开一汽大众签到页刷新"); }
+          else if (/sign|nonce/i.test(JSON.stringify(j))) notify("签名已失效", "一汽大众签名绑定 nonce 防重放，需打开 App 签到页重新捕获");
           else notify("签到失败", JSON.stringify(j).slice(0, 200));
         } catch (e) { notify("响应异常", "HTTP " + status + " " + String(data).slice(0, 150)); }
       }
