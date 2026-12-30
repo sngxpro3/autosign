@@ -157,7 +157,7 @@ async function signIn() {
   $.setdata(JSON.stringify({ time: new Date().toISOString(), status: r.status, body: r.data.slice(0, 500) }), RESULT_KEY);
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const res = obj && obj.result ? obj.result : {};
-  if (r.status === 200 && obj && obj.code === 0 && res.todaySignIn === true) {
+  if (r.status === 200 && obj && obj.code === 0 && (res.todaySignIn === true || res.signCount > 0)) {
     const m = monthAdd("caiyun_month_points", res.signInPoints || 0); notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天，累计积分 " + m.total); }
   else if (r.status === 200 && obj && obj.code === 0)
     notifyMsgs.push("签到接口已响应，今日状态未确认（todaySignIn=" + res.todaySignIn + "）");
