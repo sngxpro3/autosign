@@ -4,15 +4,15 @@
 #!author-channel=https://t.me/sngxpost
 #!homepage=https://t.me/sngxpost
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ed/e7/41/ede74110-6d35-b3a8-0d2c-dd1553e4eb2b/AppIcon-0-0-1x_U007ephone-0-1-0-85-220.png/512x512bb.jpg
-#!date=2026-12-31 01:20:00
+#!date=2026-12-31 01:25:00
 #!arguments=checkin_time:{10 0 * * *}
 
 [Argument]
 checkin_time = input, "10 0 * * *", tag=签到时间, desc=Cron 表达式，默认每天 00:10
 
 [Script]
-cron {checkin_time} script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw-checkin/fawvw-checkin.js?v=3, timeout=60, tag=一汽大众签到
-http-request ^https://oneapp-api\.faw-vw\.com/profile/checkin/(v1|data/v1) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw-checkin/fawvw-checkin.js?v=3, requires-body=true, timeout=10, tag=一汽大众签到捕获
+cron {checkin_time} script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw-checkin/fawvw-checkin.js?v=4, timeout=60, tag=一汽大众签到
+http-request ^https://oneapp-api\.faw-vw\.com/profile/checkin/(v1|data/v1) script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw-checkin/fawvw-checkin.js?v=4, requires-body=true, timeout=10, tag=一汽大众签到捕获
 
 [MITM]
 hostname = oneapp-api.faw-vw.com
