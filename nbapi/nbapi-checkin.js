@@ -58,7 +58,7 @@ if (typeof $response !== "undefined" && $response && $request && /auth|login|tok
     if (!saved || !saved.headers) { notify("数据损坏", "请重新打开签到页捕获"); $done(); }
     else {
       const headers = {};
-      Object.keys(saved.headers).forEach(function(k){ if(/^(authorization|user-agent|accept|accept-language)$/i.test(k)) headers[k]=saved.headers[k]; });
+      Object.keys(saved.headers).forEach(function(k){ if(/^(user-agent|accept|accept-language)$/i.test(k)) headers[k.toLowerCase()]=saved.headers[k]; });
       headers["Content-Type"] = "application/json";
       delete headers["Content-Length"]; delete headers["content-length"];
       delete headers["Host"]; delete headers["host"];
