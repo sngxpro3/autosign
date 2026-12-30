@@ -3,10 +3,10 @@
 #!author=少年歌行 pro
 #!author-channel=https://t.me/sngxpost
 #!homepage=https://t.me/sngxpost
-#!date=2026-12-31 00:50:00
+#!date=2026-12-31 00:52:00
 
 [Script]
-http-response ^https://oneapp-api\.faw-vw\.com/content/booth/getBoothList script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw/fawvw-splash.js, requires-body=true, timeout=10, tag=一汽大众去开屏
+http-response ^https://oneapp-api\.faw-vw\.com/content/booth/getBoothList script-path=https://raw.githubusercontent.com/sngxpro3/autosign/main/fawvw/fawvw-splash.js?v=2, requires-body=true, timeout=10, tag=一汽大众去开屏
 
 [MITM]
 hostname = oneapp-api.faw-vw.com
