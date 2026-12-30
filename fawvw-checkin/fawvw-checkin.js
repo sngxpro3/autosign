@@ -15,7 +15,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     const headers = Object.assign({}, $request.headers || {});
     ["Content-Length","content-length","Host","host","accept-encoding"].forEach(function(k){delete headers[k];});
     const old = $persistentStore.read(KEY);
-    $persistentStore.write(JSON.stringify({ url: URL, headers: headers, body: $request.body || "{}", time: Date.now() }), KEY);
+    $persistentStore.write(JSON.stringify({ url: $request.url, headers: headers, body: $request.body || "{}", time: Date.now() }), KEY);
     if (!old) notify("捕获成功", "已保存登录态，之后每天自动签到");
     else if ($persistentStore.read(EXPIRED_KEY) === "1") { $persistentStore.write("", EXPIRED_KEY); notify("登录态已刷新", "下次自动签到恢复正常"); }
   } catch (e) { console.log("捕获失败: " + e); }
@@ -26,7 +26,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
     if (!raw) { notify("未捕获", "请先打开一汽大众签到页点一次签到"); $done(); return; }
     let saved; try { saved = JSON.parse(raw); } catch (e) { saved = null; }
     if (!saved || !saved.headers) { notify("数据损坏", "请重新打开签到页捕获"); $done(); return; }
-    $httpClient.post({ url: URL, headers: saved.headers, body: saved.body || "{}", timeout: 15000 }, function (error, response, data) {
+    $httpClient.post({ url: $request.url, headers: saved.headers, body: saved.body || "{}", timeout: 15000 }, function (error, response, data) {
       const status = response ? response.status : 0;
       $persistentStore.write(JSON.stringify({ time: Date.now(), status: status, body: data || "", error: error ? String(error) : "" }), RESULT_KEY);
       if (error) notify("请求失败", String(error));
