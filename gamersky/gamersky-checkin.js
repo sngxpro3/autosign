@@ -118,8 +118,15 @@ async function signIn() {
     let data = null;
     try { data = JSON.parse(resp.body); } catch (e) {}
     if (status === 401 || status === 403 || (data && data.code !== 0)) $.setdata("1", EXPIRED_KEY);
-    if (data && data.code === 0) {
-      notifyMsgs.push(data.todayFirstCheckIn ? "签到成功（今日首次）" : "今日已签到");
+    if (data && data.code === 0 && data.todayFirstCheckIn) {
+      $.setdata("", EXPIRED_KEY);
+      notifyMsgs.push("签到成功（今日首次）");
+    } else if (data && data.code === 0) {
+      // 00:10 定时运行时回 false：要么今日已手动签，要么捕获的 encryptedData 已过期、
+      // 重放被服务端当作旧请求不计数（2027-01-01 实测连签断在 1 天）。不再误报成功，
+      // 置失效标记，用户打开 App 刷新捕获时弹窗确认。
+      $.setdata("1", EXPIRED_KEY);
+      notifyMsgs.push("未确认今日签到：接口回 todayFirstCheckIn=false。若今日未手动签，说明捕获已过期、重放不计数，请打开游民星空 App 刷新（打开即自动签到并捕获新请求）");
     }
     if (!(data && data.code === 0) && saved.time && Date.now() - saved.time > 36 * 3600 * 1000) {
       notifyMsgs.push("提示：捕获已超过 36 小时，若持续失败请打开 App 刷新");
