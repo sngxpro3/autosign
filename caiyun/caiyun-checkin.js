@@ -97,11 +97,21 @@ function md5hex(str) {
 }
 function uuid(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);});}
 function httpReq(method,url,headers,body){
-  return new Promise(resolve=>{
+  // 网络错误自动重试 3 次（2027-01-01 00:10 单次 Request timeout 导致整日漏签）
+  const once=()=>new Promise(resolve=>{
     const opt={url,headers,body};
     const cb=(err,resp,data)=>resolve({err,status:resp?resp.status:0,data:String(data||"")});
     if(method==="POST")$.http.post(opt,cb);else $.http.get(opt,cb);
   });
+  return (async()=>{
+    let r=await once();
+    for(const wait of [2000,5000]){
+      if(!r.err)break;
+      await new Promise(res=>setTimeout(res,wait));
+      r=await once();
+    }
+    return r;
+  })();
 }
 async function freshJwt(){
   const basic=$.getdata(BASIC_KEY); if(!basic)return "";
@@ -125,21 +135,7 @@ async function freshJwt(){
 }
 
 function get(req) {
-  return new Promise((resolve) => {
-    $.http.get({ url: req.url, headers: req.headers }, (err, resp, data) =>
-      resolve({ err, status: resp ? resp.status : 0, data: String(data || "") }));
-  });
-}
-
-function monthAdd(key, amount) {
-  try {
-    const mk = new Date().toISOString().slice(0, 7);
-    const rec = JSON.parse($.getdata(key) || "{}");
-    let total = rec.month === mk ? (rec.total || 0) : 0;
-    let days = rec.month === mk ? (rec.days || 0) : 0;
-    if (amount) { total += amount; days += 1; $.setdata(JSON.stringify({ month: mk, total, days }), key); }
-    return { total, days };
-  } catch (e) { return { total: 0, days: 0 }; }
+  return httpReq("GET", req.url, req.headers);
 }
 
 async function signIn() {
@@ -151,14 +147,16 @@ async function signIn() {
   if (fresh) { auth = fresh; $.setdata(fresh, AUTH_KEY); }
   if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; delete req.headers["cookie"]; delete req.headers["Cookie"]; }
   const codeRaw = $.getdata(CODE_KEY);
-  if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
+  if (codeRaw) { try { const codeReq = JSON.parse(codeRaw); if (auth) { codeReq.headers = codeReq.headers || {}; codeReq.headers["jwttoken"] = auth; codeReq.headers["jwtToken"] = auth; delete codeReq.headers["cookie"]; delete codeReq.headers["Cookie"]; } await get(codeReq); } catch (e) {} }
   const r = await get(req);
   if (r.err) { notifyMsgs.push("签到请求失败：" + r.err); return; }
   $.setdata(JSON.stringify({ time: new Date().toISOString(), status: r.status, body: r.data.slice(0, 500) }), RESULT_KEY);
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const res = obj && obj.result ? obj.result : {};
   if (r.status === 200 && obj && obj.code === 0 && (res.todaySignIn === true || res.signCount > 0)) {
-    const m = monthAdd("caiyun_month_points", res.signInPoints || 0); notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天，累计积分 " + m.total); }
+    $.setdata("", EXPIRED_KEY);
+    const calTotal = Array.isArray(res.cal) ? res.cal.filter(x => x && x.s).reduce((sum, x) => sum + (x.p || 0), 0) : null;
+    notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天" + (calTotal !== null ? "，累计积分 " + calTotal : "")); }
   else if (r.status === 200 && obj && obj.code === 0)
     notifyMsgs.push("签到接口已响应，今日状态未确认（todaySignIn=" + res.todaySignIn + "）");
   else {
