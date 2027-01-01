@@ -2,13 +2,16 @@
 阿里云盘自动签到（双模式：http-request 捕获 + cron 重放）
 作者：少年歌行 pro｜频道：@sngxpost（https://t.me/sngxpost）
 
-原理（2026-12-27 Loon MCP 实抓）：签到页 POST member.aliyundrive.com/v2/activity/sign_in_list
-返回 signInInfos（day 为签到周期天数），领取奖励 POST member.alipan.com/v1/activity/sign_in_reward
-body {"signInDay":N}，响应 success=true，result.name/notice 为奖励（如容量延期1天）。
-本脚本捕获两个请求完整请求头存本地，cron 先查列表取当日 day 再领奖。
+原理（2027-01-02 实测改版：签到保底 + 手动领奖）：领奖接口 sign_in_reward
+被 x-signature-v2 签名门槛挡住，捕获的签名头约一天过期、隔天领奖报 401；
+公开维护脚本同样放弃自动领奖。签到列表接口只带 Bearer 长期可通，
+故 cron 改为：refresh_token 续期 -> v1 sign_in_list {isReward:false} 签到保底
+-> v2 sign_in_list 查当日奖励状态（verification=已领取，finished=待领取）。
+捕获的领奖请求在 6 小时内新鲜时仍尝试自动领奖；过期或失败不判登录失效，
+通知签到成功并提醒打开 App 手动领取，待领奖励逐项列明。
 需 MITM 声明 member.aliyundrive.com, member.alipan.com。
 登录态只存本地，不打日志、不进通知。
-失效流程（统一规范）：判定失效写标记并通知开 App 刷新；
+失效流程（统一规范）：续期或签到判定失效才写标记并通知开 App 刷新；
 捕获到新登录态且标记存在时弹窗「登录态已刷新」清标记；日常刷新静默。
 
 [Loon]
@@ -83,20 +86,16 @@ function getRefresh() {
   $.done({});
 }
 
-async function refreshAccess(listReq, rewardReq) {
+async function refreshAccess() {
   const rt = $.getdata(REFRESH_KEY);
-  if (!rt) return false;
+  if (!rt) return null;
   const r = await post({ url: "https://auth.alipan.com/v2/account/token", headers: { "Content-Type": "application/json" } },
     JSON.stringify({ grant_type: "refresh_token", refresh_token: rt }));
+  if (r.err) return { err: r.err };
   let o = null; try { o = JSON.parse(r.data); } catch (e) {}
-  if (!o || !o.access_token) return false;
+  if (!o || !o.access_token) return { status: r.status };
   if (o.refresh_token) $.setdata(o.refresh_token, REFRESH_KEY);
-  for (const req of [listReq, rewardReq]) {
-    req.headers = req.headers || {};
-    req.headers["Authorization"] = "Bearer " + o.access_token;
-    delete req.headers["authorization"];
-  }
-  return true;
+  return { accessToken: o.access_token };
 }
 
 function post(req, body) {
@@ -107,42 +106,74 @@ function post(req, body) {
 }
 
 async function signIn() {
-  const listRaw = $.getdata(LIST_KEY), rewardRaw = $.getdata(REWARD_KEY);
-  if (!listRaw || !rewardRaw) { notifyMsgs.push("尚未捕获签到请求，请先打开阿里云盘签到页领取一次"); return; }
-  let listReq, rewardReq;
-  try { listReq = JSON.parse(listRaw); rewardReq = JSON.parse(rewardRaw); }
-  catch (e) { notifyMsgs.push("捕获数据损坏，请重开签到页刷新"); return; }
-  await refreshAccess(listReq, rewardReq);
-  const lr = await post(listReq, "{}");
-  if (lr.err) { notifyMsgs.push("签到列表请求失败：" + lr.err); return; }
-  let lo = null; try { lo = JSON.parse(lr.data); } catch (e) {}
-  const infos = lo && lo.result && lo.result.signInInfos;
-  if (lr.status !== 200 || !lo || lo.success !== true || !infos || !infos.length) {
+  const auth = await refreshAccess();
+  if (!auth) { notifyMsgs.push("尚未捕获保活凭证，请先打开阿里云盘 App 登录一次"); return; }
+  if (auth.err) { notifyMsgs.push("续期请求失败：" + auth.err); return; }
+  if (!auth.accessToken) {
     $.setdata("1", EXPIRED_KEY);
-    notifyMsgs.push("登录态可能已失效，HTTP " + lr.status + "；请打开阿里云盘签到页刷新，刷新成功会再通知");
+    notifyMsgs.push("登录态可能已失效，续期 HTTP " + (auth.status || 0) + "；请打开阿里云盘 App 刷新，刷新成功会再通知");
     return;
   }
-  const count = parseInt(lo.result.signInCount, 10) || infos.length;
+  const H = { "Content-Type": "application/json", "Authorization": "Bearer " + auth.accessToken };
+  // 签到保底：v1 列表只带 Bearer 长期可通，调用即完成当日签到
+  const sr = await post({ url: "https://member.aliyundrive.com/v1/activity/sign_in_list", headers: H },
+    JSON.stringify({ isReward: false }));
+  if (sr.err) { notifyMsgs.push("签到请求失败：" + sr.err); return; }
+  let so = null; try { so = JSON.parse(sr.data); } catch (e) {}
+  if (sr.status !== 200 || !so || so.success !== true || !so.result) {
+    $.setdata("1", EXPIRED_KEY);
+    notifyMsgs.push("签到异常，HTTP " + sr.status + "；登录态可能失效，请打开阿里云盘 App 刷新，刷新成功会再通知");
+    return;
+  }
+  const count = parseInt(so.result.signInCount, 10) || 0;
+  // 查当日与本月奖励状态（真实字段：verification=已领取，finished=待领取）
+  const lr = await post({ url: "https://member.alipan.com/v2/activity/sign_in_list", headers: H }, "{}");
+  let lo = null; try { lo = JSON.parse(lr.data); } catch (e) {}
+  const infos = lo && lo.result && lo.result.signInInfos;
+  if (!infos || !infos.length) { notifyMsgs.push("签到成功，本月已签 " + count + " 天（奖励状态查询失败，请打开 App 查看）"); return; }
   const today = infos.find((it) => parseInt(it.day, 10) === count) || infos[0];
   const day = parseInt(today.day, 10);
-  const rewardNames = (it) => (it.rewards || []).map((r) => r.name).filter(Boolean);
-  const monthRewards = {};
-  infos.filter((it) => it.status === "normal").forEach((it) => rewardNames(it).forEach((n) => { monthRewards[n] = (monthRewards[n] || 0) + 1; }));
-  const monthText = Object.keys(monthRewards).map((n) => n + (monthRewards[n] > 1 ? "×" + monthRewards[n] : "")).join("、");
-  const summary = "本月已签 " + count + " 天" + (monthText ? "，累计获得：" + monthText : "");
-  const rr = await post(rewardReq, JSON.stringify({ signInDay: day }));
-  if (rr.err) { notifyMsgs.push("领奖请求失败：" + rr.err); return; }
-  $.setdata(JSON.stringify({ time: new Date().toISOString(), status: rr.status, body: rr.data.slice(0, 500) }), RESULT_KEY);
-  let ro = null; try { ro = JSON.parse(rr.data); } catch (e) {}
-  const todayRewards = rewardNames(today).join("、");
-  if (rr.status === 200 && ro && ro.success === true && ro.result)
-    notifyMsgs.push("签到成功，今日获得：" + (todayRewards || ro.result.notice || ro.result.name || "奖励") + "\n" + summary);
-  else if (rr.status === 200 && ro && ro.success === true)
-    notifyMsgs.push("今日已签到" + (todayRewards ? "，今日奖励：" + todayRewards : "") + "\n" + summary);
-  else {
-    $.setdata("1", EXPIRED_KEY);
-    notifyMsgs.push("领奖异常，HTTP " + rr.status + " " + rr.data.slice(0, 100) + "；登录态可能失效，请打开签到页刷新，刷新成功会再通知");
+  const daily = (today.rewards || []).filter((r) => r.type === "dailySignIn");
+  const pending = [];
+  const claimed = {};
+  infos.filter((it) => it.status === "normal").forEach((it) => (it.rewards || []).forEach((r) => {
+    if (r.status === "verification" && r.name) claimed[r.name] = (claimed[r.name] || 0) + 1;
+    if (r.status === "finished" && r.name) pending.push("第" + it.day + "天 " + r.name);
+  }));
+  const claimedText = Object.keys(claimed).map((n) => n + (claimed[n] > 1 ? "×" + claimed[n] : "")).join("、");
+  const summary = "本月已签 " + count + " 天" + (claimedText ? "，已领取：" + claimedText : "");
+  const todayNames = daily.map((r) => r.name).filter(Boolean).join("、");
+  if (daily.length && daily.every((r) => r.status === "verification")) {
+    $.setdata(JSON.stringify({ time: new Date().toISOString(), status: 200, body: "today reward already claimed" }), RESULT_KEY);
+    notifyMsgs.push("签到成功，今日奖励已领取" + (todayNames ? "：" + todayNames : "") + "\n" + summary);
+    return;
   }
+  // 捕获的领奖签名 6 小时内新鲜时尝试自动领奖；失败不判失效，转手动提醒
+  let claimedNow = false;
+  const rewardRaw = $.getdata(REWARD_KEY);
+  if (rewardRaw) {
+    try {
+      const rewardReq = JSON.parse(rewardRaw);
+      if (rewardReq.time && Date.now() - rewardReq.time <= 6 * 3600 * 1000) {
+        rewardReq.headers = rewardReq.headers || {};
+        rewardReq.headers["Authorization"] = "Bearer " + auth.accessToken;
+        delete rewardReq.headers["authorization"];
+        const rr = await post(rewardReq, JSON.stringify({ signInDay: day }));
+        $.setdata(JSON.stringify({ time: new Date().toISOString(), status: rr.status, body: rr.data.slice(0, 500) }), RESULT_KEY);
+        let ro = null; try { ro = JSON.parse(rr.data); } catch (e) {}
+        claimedNow = rr.status === 200 && ro && ro.success === true && !!ro.result;
+      }
+    } catch (e) {}
+  }
+  if (claimedNow) {
+    notifyMsgs.push("签到成功，今日获得：" + (todayNames || "奖励") + "\n" + summary);
+    return;
+  }
+  $.setdata(JSON.stringify({ time: new Date().toISOString(), status: 200, body: "signed, reward pending manual claim: " + pending.join(",") }), RESULT_KEY);
+  notifyMsgs.push("签到成功" + (todayNames ? "，今日奖励「" + todayNames + "」待手动领取" : "，奖励待手动领取") +
+    "：打开阿里云盘签到页点领取" +
+    (pending.length > 1 ? "\n待领取共 " + pending.length + " 项：" + pending.join("；") : "") +
+    "\n" + summary);
 }
 
 function Env(name) {
