@@ -97,21 +97,11 @@ function md5hex(str) {
 }
 function uuid(){return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);});}
 function httpReq(method,url,headers,body){
-  // 网络错误自动重试 3 次（2027-01-01 00:10 单次 Request timeout 导致整日漏签）
-  const once=()=>new Promise(resolve=>{
+  return new Promise(resolve=>{
     const opt={url,headers,body};
     const cb=(err,resp,data)=>resolve({err,status:resp?resp.status:0,data:String(data||"")});
     if(method==="POST")$.http.post(opt,cb);else $.http.get(opt,cb);
   });
-  return (async()=>{
-    let r=await once();
-    for(const wait of [2000,5000]){
-      if(!r.err)break;
-      await new Promise(res=>setTimeout(res,wait));
-      r=await once();
-    }
-    return r;
-  })();
 }
 async function freshJwt(){
   const basic=$.getdata(BASIC_KEY); if(!basic)return "";
@@ -122,7 +112,15 @@ async function freshJwt(){
     {"Authorization":basic,"Content-Type":"application/json","User-Agent":"MCloudApp/10.3.0","Referer":"https://yun.139.com/w/","Accept":"application/json"},
     JSON.stringify({account,toSourceId:"001005"}));
   let qo=null;try{qo=JSON.parse(qr.data);}catch(e){}
-  const sso=qo&&qo.data?qo.data.token:""; if(!sso)return "";
+  let sso=qo&&qo.data?qo.data.token:"";
+  if(!sso){
+    const qr2=await httpReq("POST","https://orches.yun.139.com/orchestration/auth-rebuild/token/v1.0/querySpecToken",
+      {"Authorization":basic,"Content-Type":"application/json","User-Agent":"MCloudApp/10.3.0","Accept":"*/*"},
+      JSON.stringify({account,toSourceId:"001005"}));
+    let qo2=null;try{qo2=JSON.parse(qr2.data);}catch(e){}
+    sso=qo2&&qo2.data?qo2.data.token:"";
+  }
+  if(!sso)return "";
   const SALT="sekaMdYYLIZfbCfm";
   const rid=uuid(),nonce=uuid(),ts=String(Date.now());
   const sig=md5hex(SALT+rid+ts+nonce+SALT);
@@ -135,7 +133,10 @@ async function freshJwt(){
 }
 
 function get(req) {
-  return httpReq("GET", req.url, req.headers);
+  return new Promise((resolve) => {
+    $.http.get({ url: req.url, headers: req.headers }, (err, resp, data) =>
+      resolve({ err, status: resp ? resp.status : 0, data: String(data || "") }));
+  });
 }
 
 async function signIn() {
@@ -147,21 +148,22 @@ async function signIn() {
   if (fresh) { auth = fresh; $.setdata(fresh, AUTH_KEY); }
   if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; delete req.headers["cookie"]; delete req.headers["Cookie"]; }
   const codeRaw = $.getdata(CODE_KEY);
-  if (codeRaw) { try { const codeReq = JSON.parse(codeRaw); if (auth) { codeReq.headers = codeReq.headers || {}; codeReq.headers["jwttoken"] = auth; codeReq.headers["jwtToken"] = auth; delete codeReq.headers["cookie"]; delete codeReq.headers["Cookie"]; } await get(codeReq); } catch (e) {} }
-  const r = await get(req);
+  if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
+  let r = await get(req);
+  if (r.err) r = await get(req);
   if (r.err) { notifyMsgs.push("签到请求失败：" + r.err); return; }
   $.setdata(JSON.stringify({ time: new Date().toISOString(), status: r.status, body: r.data.slice(0, 500) }), RESULT_KEY);
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const res = obj && obj.result ? obj.result : {};
   if (r.status === 200 && obj && obj.code === 0 && (res.todaySignIn === true || res.signCount > 0)) {
-    $.setdata("", EXPIRED_KEY);
-    const calTotal = Array.isArray(res.cal) ? res.cal.filter(x => x && x.s).reduce((sum, x) => sum + (x.p || 0), 0) : null;
-    notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天" + (calTotal !== null ? "，累计积分 " + calTotal : "")); }
+    notifyMsgs.push("签到成功，今日积分 " + (res.signInPoints || 0) + "\n本月已签 " + (res.signCount || "?") + " 天"); }
   else if (r.status === 200 && obj && obj.code === 0)
     notifyMsgs.push("签到接口已响应，今日状态未确认（todaySignIn=" + res.todaySignIn + "）");
-  else {
+  else if (r.status === 401 || r.status === 403 || (obj && (obj.code === 401 || obj.code === 403 || /token|login|unauth/i.test(String(obj.msg || obj.message || ""))))) {
     $.setdata("1", EXPIRED_KEY);
-    notifyMsgs.push("登录态可能已失效，HTTP " + r.status + " " + r.data.slice(0, 100) + "；请打开移动云盘签到页刷新，刷新成功会再通知");
+    notifyMsgs.push("登录态已失效，HTTP " + r.status + " " + r.data.slice(0, 100) + "；请打开移动云盘签到页刷新，刷新成功会再通知");
+  } else {
+    notifyMsgs.push("签到失败（未判登录失效），HTTP " + r.status + " " + r.data.slice(0, 100));
   }
 }
 
