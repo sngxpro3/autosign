@@ -62,9 +62,10 @@
 | ☁️ 天翼云盘自动签到 | 打开签到页自动捕获，每天签到领空间 | 00:10 | 需要 | [cloud189](cloud189/) |
 | 🐿️ 夸克网盘签到+天天抽大奖 | 签到与抽大奖合并，先签到再抽奖 | 00:10 | 需要 | [quark](quark/) |
 | 📱 移动云盘自动签到 | 打开签到页自动捕获，每天自动签到 | 00:10 | 需要 | [caiyun](caiyun/) |
-| 🗂️ 阿里云盘自动签到 | 打开签到页领取一次捕获，每天签到领奖 | 00:10 | 需要 | [aliyun](aliyun/) |
+| 🗂️ 阿里云盘自动签到 | 打开签到页领取一次捕获，每天签到保底、奖励待领提醒 | 00:10 | 需要 | [aliyun](aliyun/) |
+| 📝 WPS 自动签到 | 打开任务中心捕获，每天签到+查积分+自动抽奖 | 00:10 | 需要 | [wps](wps/) |
 
-> 六个脚本统一每天 **00:10** 触发，脚本内含 0–30 秒随机延迟错峰；登录失效时会通知打开 App 刷新捕获，重新捕获后弹窗确认。
+> 七个脚本统一每天 **00:10** 触发，脚本内含 0–30 秒随机延迟错峰；登录失效时会通知打开 App 刷新捕获，重新捕获后弹窗确认。
 
 ---
 
@@ -168,6 +169,16 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun.lpx
 https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun.lpx
 ```
 
+### 📝 WPS 自动签到
+
+打开 WPS 任务中心/签到页一次完成捕获，每天 **00:10** 自动签到、查积分、有抽奖次数自动抽奖；**需要开启 MitM**。详细教学见 [wps/README.md](wps/README.md)。
+
+手动添加插件链接：
+
+```
+https://raw.githubusercontent.com/sngxpro3/autosign/main/wps/wps.lpx
+```
+
 ---
 
 ## 🚀 通用使用方式
@@ -206,8 +217,9 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json
 | 🐿️ 夸克 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark.boxjs.json` |
 | 📱 移动云盘 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/caiyun/caiyun.boxjs.json` |
 | 🗂️ 阿里云盘 | `https://raw.githubusercontent.com/sngxpro3/autosign/main/aliyun/aliyun.boxjs.json` |
+| 📝 WPS | `https://raw.githubusercontent.com/sngxpro3/autosign/main/wps/wps.boxjs.json` |
 
-3. 保存后回到 BoxJs 首页，就能看到六个脚本的应用卡片。
+3. 保存后回到 BoxJs 首页，就能看到七个脚本的应用卡片。
 
 ### 3. 常用设置
 
