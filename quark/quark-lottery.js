@@ -63,30 +63,51 @@ function getSignRequest() {
   } catch (e) { $.logErr(e); }
 }
 
-function monthAdd(key, amount) {
-  try {
-    const mk = new Date().toISOString().slice(0, 7);
-    const rec = JSON.parse($.getdata(key) || "{}");
-    let total = rec.month === mk ? (rec.total || 0) : 0;
-    let days = rec.month === mk ? (rec.days || 0) : 0;
-    if (amount) { total += amount; days += 1; $.setdata(JSON.stringify({ month: mk, total, days }), key); }
-    return { total, days };
-  } catch (e) { return { total: 0, days: 0 }; }
+function fmtBytes(b) {
+  if (!b) return "0 MB";
+  const units = ["B", "KB", "MB", "GB", "TB"];
+  let i = 0;
+  while (b >= 1024 && i < units.length - 1) { b /= 1024; i++; }
+  return b.toFixed(2) + " " + units[i];
 }
 
 async function signIn() {
   const raw = $.getdata(SIGN_KEY);
   if (!raw) { notifyMsgs.push("尚未捕获签到请求，请打开夸克网盘签到页点一次签到"); return; }
   let req; try { req = JSON.parse(raw); } catch (e) { notifyMsgs.push("签到捕获数据损坏，请重开签到页刷新"); return; }
-  const r = await new Promise((resolve) => {
-    $.http.post({ url: req.url, headers: req.headers, body: req.body || "" }, (err, resp, data) =>
-      resolve({ err, status: resp ? resp.status : 0, data: String(data || "") }));
+  // 参数化：从捕获 URL 提取 kps/sign/vcode 等查询参数，现拼预检与签到请求
+  let origin = "https://drive-member.quark.cn", query = "";
+  try { const u = new URL(req.url); origin = u.origin; query = u.search; } catch (e) {}
+  const http = (method, url, body) => new Promise((resolve) => {
+    const opt = { url, headers: req.headers, body: body || "" };
+    const cb = (err, resp, data) => resolve({ err, status: resp ? resp.status : 0, data: String(data || "") });
+    if (method === "POST") $.http.post(opt, cb); else $.http.get(opt, cb);
   });
+  // 预检 growth/info：真实字段判已签、连签进度、总容量、累计签到容量
+  let info = null;
+  const ir = await http("GET", origin + "/1/clouddrive/capacity/growth/info" + query);
+  try { const io = JSON.parse(ir.data); if (io && io.data) info = io.data; } catch (e) {}
+  const infoLine = () => {
+    if (!info) return "";
+    const cap = info.cap_sign || {};
+    const parts = [];
+    if (info.total_capacity) parts.push("总容量 " + fmtBytes(info.total_capacity));
+    if (info.cap_composition && info.cap_composition.sign_reward) parts.push("累计签到容量 " + fmtBytes(info.cap_composition.sign_reward));
+    if (cap.sign_target) parts.push("连签进度 " + (cap.sign_progress || 0) + "/" + cap.sign_target);
+    return parts.length ? "\n" + parts.join("，") : "";
+  };
+  if (info && info.cap_sign && info.cap_sign.sign_daily) {
+    const mb = info.cap_sign.sign_daily_reward ? fmtBytes(info.cap_sign.sign_daily_reward) : "";
+    notifyMsgs.push("今日已签到" + (mb ? "，获得 " + mb + " 空间" : "") + infoLine());
+    return;
+  }
+  let r = await http("POST", origin + "/1/clouddrive/capacity/growth/sign" + query, JSON.stringify({ sign_cyclic: true }));
+  if (r.err) r = await http("POST", origin + "/1/clouddrive/capacity/growth/sign" + query, JSON.stringify({ sign_cyclic: true }));
   if (r.err) { notifyMsgs.push("签到请求失败：" + r.err); return; }
   let obj = null; try { obj = JSON.parse(r.data); } catch (e) {}
   const reward = obj && obj.data ? obj.data.sign_daily_reward : null;
   if (r.status === 200 && obj && obj.code === 0) {
-    const mb = reward ? Math.round(reward / 1048576) : 0; const m = monthAdd("quark_month_bonus", mb); notifyMsgs.push("签到成功" + (mb ? "，获得 " + mb + "MB 空间" : "") + (m.total ? "\n本月累计获得 " + m.total + "MB 空间（已签 " + m.days + " 天）" : ""));
+    notifyMsgs.push("签到成功" + (reward ? "，获得 " + fmtBytes(reward) + " 空间" : "") + infoLine());
   } else {
     $.setdata("1", EXPIRED_KEY);
     notifyMsgs.push("签到结果异常，HTTP " + r.status + " " + r.data.slice(0, 120) + "；登录态可能失效，请打开签到页点签到刷新，刷新成功会再通知");
