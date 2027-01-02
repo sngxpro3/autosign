@@ -116,7 +116,9 @@ async function signIn() {
   }
   const H = { "Content-Type": "application/json", "Authorization": "Bearer " + auth.accessToken };
   // 签到保底：v1 列表只带 Bearer 长期可通，调用即完成当日签到
-  const sr = await post({ url: "https://member.aliyundrive.com/v1/activity/sign_in_list", headers: H },
+  let sr = await post({ url: "https://member.aliyundrive.com/v1/activity/sign_in_list", headers: H },
+    JSON.stringify({ isReward: false }));
+  if (sr.err) sr = await post({ url: "https://member.aliyundrive.com/v1/activity/sign_in_list", headers: H },
     JSON.stringify({ isReward: false }));
   if (sr.err) { notifyMsgs.push("签到请求失败：" + sr.err); return; }
   let so = null; try { so = JSON.parse(sr.data); } catch (e) {}
@@ -141,7 +143,13 @@ async function signIn() {
     if (r.status === "finished" && r.name) pending.push("第" + it.day + "天 " + r.name);
   }));
   const claimedText = Object.keys(claimed).map((n) => n + (claimed[n] > 1 ? "×" + claimed[n] : "")).join("、");
-  const summary = "本月已签 " + count + " 天" + (claimedText ? "，已领取：" + claimedText : "");
+  let summary = "本月已签 " + count + " 天" + (claimedText ? "，已领取：" + claimedText : "");
+  try {
+    const cr = await post({ url: "https://api.aliyundrive.com/adrive/v1/user/driveCapacityDetails", headers: H }, "{}");
+    const co = JSON.parse(cr.data);
+    const fmt = (b) => (b / 1073741824).toFixed(2) + " GB";
+    if (co && co.drive_total_size) summary += "\n总空间 " + fmt(co.drive_total_size) + "，已用 " + fmt(co.drive_used_size || 0);
+  } catch (e) {}
   const todayNames = daily.map((r) => r.name).filter(Boolean).join("、");
   if (daily.length && daily.every((r) => r.status === "verification")) {
     $.setdata(JSON.stringify({ time: new Date().toISOString(), status: 200, body: "today reward already claimed" }), RESULT_KEY);
