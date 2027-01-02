@@ -30,11 +30,13 @@ const EXPIRED_KEY = "caiyun_token_expired";
 const AUTH_KEY = "caiyun_authorization";
 const BASIC_KEY = "caiyun_basic_auth";
 const notifyMsgs = [];
+let currentJwt = "";
 
 !(async () => {
   if (typeof $request !== "undefined" && $request && $request.url) { getRequest(); return; }
   await new Promise(r=>setTimeout(r,Math.floor(Math.random()*30000))); // 随机延迟0-30秒错峰
   await signIn();
+  await extraRewards().catch(() => {});
   if (notifyMsgs.length && notifyEnabled()) $.msg($.name, "", notifyMsgs.join("\n"));
 })().catch((e) => $.logErr(e)).finally(() => $.done());
 
@@ -146,7 +148,7 @@ async function signIn() {
   let auth = $.getdata(AUTH_KEY);
   const fresh = await freshJwt().catch(() => "");
   if (fresh) { auth = fresh; $.setdata(fresh, AUTH_KEY); }
-  if (auth) { req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; delete req.headers["cookie"]; delete req.headers["Cookie"]; }
+  if (auth) { currentJwt = auth; req.headers = req.headers || {}; req.headers["jwttoken"] = auth; req.headers["jwtToken"] = auth; delete req.headers["cookie"]; delete req.headers["Cookie"]; }
   const codeRaw = $.getdata(CODE_KEY);
   if (codeRaw) { try { await get(JSON.parse(codeRaw)); } catch (e) {} }
   let r = await get(req);
@@ -165,6 +167,52 @@ async function signIn() {
   } else {
     notifyMsgs.push("签到失败（未判登录失效），HTTP " + r.status + " " + r.data.slice(0, 100));
   }
+}
+
+// 额外奖励领取（参考 smallfawn ydyp 编排，2027-01-02 实测接口存活）：
+// 云朵领取、连续备份奖励、膨胀云朵、消息推送任务奖励；每项故障隔离，失败不拖垮签到
+async function extraRewards() {
+  const jwt = currentJwt || $.getdata(AUTH_KEY);
+  if (!jwt) return;
+  const H = { "jwttoken": jwt, "jwtToken": jwt, "Content-Type": "application/json", "Accept": "*/*" };
+  const call = async (method, url, body) => {
+    const r = await httpReq(method, url, H, body || "");
+    let o = null; try { o = JSON.parse(r.data); } catch (e) {}
+    return { status: r.status, o };
+  };
+  const base = "https://caiyun.feixin.10086.cn/market";
+  try {
+    const { o } = await call("GET", base + "/signin/page/receive");
+    if (o && o.code === 0 && o.result) notifyMsgs.push("云朵领取：待领 " + (o.result.receive || 0) + "，总数 " + (o.result.total || 0));
+  } catch (e) {}
+  try {
+    const { o } = await call("GET", base + "/backupgift/info");
+    if (o && o.code === 0 && o.result) {
+      if (o.result.state === 0) {
+        const r2 = await call("GET", base + "/backupgift/receive");
+        notifyMsgs.push("连续备份奖励：" + ((r2.o && r2.o.result && r2.o.result.result) || (r2.o && r2.o.msg) || "已尝试领取"));
+      } else if (o.result.state === 1) notifyMsgs.push("连续备份奖励：本月已领取");
+    }
+  } catch (e) {}
+  try {
+    const { o } = await call("GET", base + "/signin/page/taskExpansion");
+    if (o && o.code === 0 && o.result && o.result.preMonthBackup && !o.result.curMonthBackupTaskAccept) {
+      const r2 = await call("GET", base + "/signin/page/receiveTaskExpansion?acceptDate=" + encodeURIComponent(o.result.acceptDate || ""));
+      notifyMsgs.push("膨胀云朵领取：" + ((r2.o && r2.o.result && r2.o.result.cloudCount) || (r2.o && r2.o.msg) || "已尝试领取"));
+    }
+  } catch (e) {}
+  try {
+    const { o } = await call("GET", base + "/msgPushOn/task/status");
+    if (o && o.code === 0 && o.result && o.result.pushOn === 1) {
+      for (const t of [1, 2]) {
+        const key = t === 1 ? "firstTaskStatus" : "secondTaskStatus";
+        if ([2, 3].includes(o.result[key])) {
+          const r2 = await call("POST", base + "/msgPushOn/task/obtain", JSON.stringify({ type: t }));
+          notifyMsgs.push("消息推送任务奖励" + t + "：" + ((r2.o && r2.o.result && r2.o.result.description) || "已处理"));
+        }
+      }
+    }
+  } catch (e) {}
 }
 
 function Env(name) {
