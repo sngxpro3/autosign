@@ -251,3 +251,12 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/autosign.boxjs.json
 ## ⚠️ 免责声明
 
 本仓库脚本仅供学习交流，使用者自行承担账号与数据风险；请勿用于违反各平台服务条款的用途。
+
+
+## 参考上游
+
+部分脚本的接口与流程参考了仍在维护的开源项目，仅参考思路、代码独立实现，各脚本目录 README 内有具体说明：
+
+- [smallfawn/QLScriptPublic](https://github.com/smallfawn/QLScriptPublic)（移动云盘 ydyp、夸克、阿里云盘）
+- [Cat-zaizai/ZaiZaiCat-Checkin](https://github.com/Cat-zaizai/ZaiZaiCat-Checkin)（WPS）
+- [lzwme/ql-scripts](https://github.com/lzwme/ql-scripts)（阿里云盘签到保底取舍）
