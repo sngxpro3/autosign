@@ -27,3 +27,11 @@ https://raw.githubusercontent.com/sngxpro3/autosign/main/quark/quark.boxjs.json
 4. 登录失效时重开活动页点抽奖刷新，刷新成功会弹窗确认。
 
 捕获的登录态只保存在本地，不要外传。
+
+## 参考上游
+
+签到预检（growth/info）与参数化请求（kps/sign/vcode）的流程参考了仍在维护的开源项目：
+
+- [smallfawn/QLScriptPublic](https://github.com/smallfawn/QLScriptPublic) 的 `daily/quark.py`（作者 BNDou）
+
+仅参考接口与流程，代码为独立实现；通知与判定只用接口真实响应字段。
