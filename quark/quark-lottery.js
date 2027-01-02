@@ -160,8 +160,7 @@ async function draw() {
     const item = obj && Array.isArray(obj.data) ? obj.data[0] : null;
     if (r.status === 200 && item && item.win === true) { notifyMsgs.push("中奖了！" + JSON.stringify(item).slice(0, 150)); continue; }
     if (r.status === 200 && item && item.win === false) { notifyMsgs.push("已抽，未中奖（" + (item.notWinCode || "") + "）"); return; }
-    $.setdata("1", EXPIRED_KEY);
-    notifyMsgs.push("抽奖结果异常，HTTP " + r.status + " " + r.data.slice(0, 120) + "；登录态可能失效，请打开活动页点抽奖刷新，刷新成功会再通知");
+    notifyMsgs.push("抽奖签名已过期，HTTP " + r.status + " " + r.data.slice(0, 120) + "；签到不受影响，打开活动页点一次抽奖即可刷新抽奖签名");
     return;
   }
 }
